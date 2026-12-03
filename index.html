@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillRealms GM Dashboard</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Share+Tech+Mono&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- Brand CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div id="app">
+    <header class="app-header">
+      <h1>SkillRealms</h1>
+      <p class="subheading">GM Dashboard</p>
+    </header>
+
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="sessions">Sessions</button>
+      <button class="tab-btn" data-tab="setup">Setup</button>
+      <button class="tab-btn" data-tab="damage">Damage Entry</button>
+      <button class="tab-btn" data-tab="battle">Manage Battle</button>
+      <button class="tab-btn" data-tab="display">Display</button>
+    </nav>
+
+    <main class="tab-content">
+      <section id="tab-sessions" class="tab-panel active">
+        <h2>Sessions</h2>
+        <p class="body-text">Session management will appear here.</p>
+      </section>
+
+      <section id="tab-setup" class="tab-panel">
+        <h2>Setup</h2>
+        <p class="body-text">Session setup will appear here.</p>
+      </section>
+
+      <section id="tab-damage" class="tab-panel">
+        <h2>Damage Entry</h2>
+        <p class="body-text">Damage entry will appear here.</p>
+      </section>
+
+      <section id="tab-battle" class="tab-panel">
+        <h2>Manage Battle</h2>
+        <p class="body-text">Battle management will appear here.</p>
+      </section>
+
+      <section id="tab-display" class="tab-panel">
+        <h2>Display</h2>
+        <p class="body-text">Room display controls will appear here.</p>
+      </section>
+    </main>
+
+    <div id="firebase-status" class="status-bar">
+      Connecting to Firebase...
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, set }
+      from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCAvIJmzexSHYhV0jfOUstWa7zhJwcnnDg",
+      authDomain: "skillrealms-dashboard.firebaseapp.com",
+      databaseURL: "https://skillrealms-dashboard-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "skillrealms-dashboard",
+      storageBucket: "skillrealms-dashboard.firebasestorage.app",
+      messagingSenderId: "955135678588",
+      appId: "1:955135678588:web:f2fe6aec2b8bb5650a11f9"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Connection test
+    const testRef = ref(db, "skillrealms/connectionTest");
+    set(testRef, { status: "connected", timestamp: Date.now() })
+      .then(() => {
+        document.getElementById("firebase-status").textContent =
+          "Firebase connected successfully.";
+        document.getElementById("firebase-status").classList.add("status-ok");
+      })
+      .catch((error) => {
+        document.getElementById("firebase-status").textContent =
+          "Firebase connection failed: " + error.message;
+        document.getElementById("firebase-status").classList.add("status-error");
+      });
+
+    window._db = db;
+  </script>
+
+  <!-- App Logic -->
+  <script src="app.js"></script>
+
+</body>
+</html>
