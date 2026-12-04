@@ -549,6 +549,189 @@ input:disabled {
   padding: 0.2rem 0.5rem;
 }
 
+/* --- Display Tab Layout --- */
+.display-layout {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.display-controls {
+  min-width: 0;
+}
+
+.display-preview-column {
+  position: sticky;
+  top: 1rem;
+}
+
+.display-preview-wrapper {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 2px solid var(--purple);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--deep-purple);
+  position: relative;
+}
+
+.display-preview-wrapper iframe {
+  width: 1920px;
+  height: 1080px;
+  border: none;
+  transform-origin: top left;
+  transform: scale(0.21875);
+  pointer-events: none;
+}
+
+/* --- Phase Buttons --- */
+.phase-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+.phase-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid var(--purple);
+  border-radius: 6px;
+  padding: 0.75rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.phase-btn:hover {
+  border-color: var(--teal);
+  background: rgba(88, 189, 201, 0.1);
+}
+
+.phase-btn.active {
+  border-color: var(--teal);
+  background: rgba(88, 189, 201, 0.15);
+}
+
+.phase-btn-number {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--teal);
+}
+
+.phase-btn-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--off-white);
+  text-align: center;
+}
+
+/* --- Toggle Buttons --- */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.toggle-label {
+  font-family: 'Inter', sans-serif;
+  color: var(--off-white);
+  font-size: 0.95rem;
+}
+
+.toggle-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid var(--purple);
+  color: var(--purple);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.3rem 0.75rem;
+  border-radius: 4px;
+  cursor: pointer;
+  min-width: 48px;
+  transition: all 0.2s;
+}
+
+.toggle-btn.on {
+  background: rgba(88, 189, 201, 0.15);
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+/* --- Goals List --- */
+.goal-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--purple);
+  border-radius: 4px;
+  padding: 0.5rem 0.75rem;
+  cursor: grab;
+}
+
+.goal-row:active {
+  cursor: grabbing;
+}
+
+.goal-drag-handle {
+  font-family: 'Share Tech Mono', monospace;
+  color: var(--purple);
+  font-size: 1rem;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.goal-row input[type="text"] {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--purple);
+  border-radius: 0;
+  color: var(--off-white);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+  padding: 0.2rem 0.25rem;
+}
+
+.goal-row input[type="text"]:focus {
+  outline: none;
+  border-bottom-color: var(--teal);
+}
+
+/* --- Display Targets --- */
+.display-target-item {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--peach);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid rgba(131, 109, 177, 0.2);
+}
+
+.display-target-item:last-child {
+  border-bottom: none;
+}
+
+.display-last-target-item {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.78rem;
+  color: var(--purple);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.2rem 0;
+}
+
 /* --- Utility --- */
 .mt-1 { margin-top: 0.5rem; }
 .mt-2 { margin-top: 1rem; }

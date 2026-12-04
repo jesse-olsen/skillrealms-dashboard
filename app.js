@@ -116,7 +116,31 @@ function createSession() {
     shootTargets:          [],
     shootTargetsPublished: false,
     createdAt:             Date.now(),
-    lastUpdated:           Date.now()
+    lastUpdated:           Date.now(),
+    draft: {
+      phase:           'Phase1',
+      showKhaosHealth: false,
+      showRoundDamage: false,
+      goalsOrder:      [
+        'Have fun, and ensure others can also have fun',
+        'Defeat Khaos',
+        'Ensure everyone ends the game conscious'
+      ],
+      customGoals:     []
+    },
+    published: {
+      phase:           'Phase1',
+      showKhaosHealth: false,
+      showRoundDamage: false,
+      goalsOrder:      [
+        'Have fun, and ensure others can also have fun',
+        'Defeat Khaos',
+        'Ensure everyone ends the game conscious'
+      ],
+      customGoals:     [],
+      shootTargets:    [],
+      lastRoundTargets: []
+    }
   };
 
   const { _db: db, _ref: ref, _set: set } = window;
@@ -223,6 +247,7 @@ function resumeSession(sessionId) {
       loadSetupTab(meta);
       loadDamageTab(meta);
       loadBattleTab(meta);
+      loadDisplayTab(meta);
 
       // Switch to appropriate tab for this session
       const targetTab = meta.gameStatus === 'Setup'
@@ -809,6 +834,7 @@ function startSession() {
     const meta = snapshot.val();
     loadDamageTab(meta);
     loadBattleTab(meta);
+    loadDisplayTab(meta);
     switchTab('damage');
   }).catch(err =>
     alert('Error starting session: ' + err.message)
@@ -1832,25 +1858,36 @@ function sendTargetsToDisplay() {
     return;
   }
 
-  const { _db: db, _ref: ref, _update: update } = window;
+  const { _db: db, _ref: ref, _get: get, _update: update } =
+    window;
   const sessionId = window._activeSessionId;
 
   const targetIds = _currentTargets.map(t => t.teamId);
 
-  update(
-    ref(db, `skillrealms/sessions/${sessionId}/meta`),
-    {
-      shootTargets:          targetIds,
-      shootTargetsPublished: true,
-      lastUpdated:           Date.now()
-    }
-  ).then(() => {
-    document.getElementById('targeting-status')
-      .textContent =
-      'Targets sent to room display.';
-  }).catch(err =>
-    alert('Error sending targets: ' + err.message)
-  );
+  // Move current published targets to lastRoundTargets
+  get(ref(db,
+    `skillrealms/sessions/${sessionId}/published`))
+    .then(snapshot => {
+      const existing = snapshot.exists()
+        ? snapshot.val() : {};
+      const previous = existing.shootTargets || [];
+
+      return update(
+        ref(db,
+          `skillrealms/sessions/${sessionId}/published`),
+        {
+          shootTargets:     targetIds,
+          lastRoundTargets: previous
+        }
+      );
+    })
+    .then(() => {
+      document.getElementById('targeting-status')
+        .textContent = 'Targets sent to room display.';
+    })
+    .catch(err =>
+      alert('Error sending targets: ' + err.message)
+    );
 }
 
 function fisherYatesShuffle(array) {
@@ -1887,6 +1924,7 @@ function restoreSession(sessionId, targetTab) {
         loadSetupTab(meta);
         loadDamageTab(meta);
         loadBattleTab(meta);
+        loadDisplayTab(meta);
 
         if (targetTab) {
           switchTab(targetTab);
@@ -1906,6 +1944,491 @@ function restoreSession(sessionId, targetTab) {
   };
 
   attemptRestore(10);
+}
+
+// ============================================================
+// DISPLAY TAB
+// ============================================================
+
+// Local draft state
+let _draft = {
+  phase:           'Phase1',
+  showKhaosHealth: false,
+  showRoundDamage: false,
+  goalsOrder:      [
+    'Have fun, and ensure others can also have fun',
+    'Defeat Khaos',
+    'Ensure everyone ends the game conscious'
+  ]
+};
+
+// Drag and drop state
+let _dragSrcIndex = null;
+
+function loadDisplayTab(meta) {
+  if (!meta || meta.gameStatus === 'Setup') {
+    document.getElementById('display-no-session')
+      .classList.remove('hidden');
+    document.getElementById('display-form')
+      .classList.add('hidden');
+    return;
+  }
+
+  document.getElementById('display-no-session')
+    .classList.add('hidden');
+  document.getElementById('display-form')
+    .classList.remove('hidden');
+
+  // Load draft state from Firebase if it exists
+  const { _db: db, _ref: ref, _onValue: onValue } = window;
+  const sessionId = window._activeSessionId;
+
+  onValue(
+    ref(db, `skillrealms/sessions/${sessionId}/draft`),
+    (snapshot) => {
+      if (snapshot.exists()) {
+        const saved = snapshot.val();
+        _draft.phase           = saved.phase || 'Phase1';
+        _draft.showKhaosHealth =
+          saved.showKhaosHealth || false;
+        _draft.showRoundDamage =
+          saved.showRoundDamage || false;
+        _draft.goalsOrder      = saved.goalsOrder || [
+          'Have fun, and ensure others can also have fun',
+          'Defeat Khaos',
+          'Ensure everyone ends the game conscious'
+        ];
+      }
+      renderDisplayControls();
+    }
+  );
+
+  // Listen for published target changes
+  onValue(
+    ref(db, `skillrealms/sessions/${sessionId}/published`),
+    (snapshot) => {
+      if (!snapshot.exists()) return;
+      const pub = snapshot.val();
+      renderDisplayTargets(
+        pub.shootTargets     || [],
+        pub.lastRoundTargets || []
+      );
+    }
+  );
+}
+
+function renderDisplayControls() {
+  // Update phase buttons
+  document.querySelectorAll('.phase-btn').forEach(btn => {
+    const phase = btn.getAttribute('data-phase');
+    btn.classList.toggle('active', phase === _draft.phase);
+  });
+
+  // Update toggles
+  updateToggleButton(
+    'toggle-khaos-health', _draft.showKhaosHealth
+  );
+  updateToggleButton(
+    'toggle-round-damage', _draft.showRoundDamage
+  );
+
+  // Render goals
+  renderGoalsList();
+
+  // Update preview
+  updatePreview();
+}
+
+function updateToggleButton(id, value) {
+  const btn = document.getElementById(id);
+  if (!btn) return;
+  btn.textContent    = value ? 'On' : 'Off';
+  btn.setAttribute('aria-checked', value ? 'true' : 'false');
+  btn.classList.toggle('on', value);
+}
+
+function selectPhase(phase) {
+  _draft.phase = phase;
+  renderDisplayControls();
+  saveDraft();
+}
+
+function toggleDisplayOption(field) {
+  _draft[field] = !_draft[field];
+  renderDisplayControls();
+  saveDraft();
+}
+
+// ============================================================
+// GOALS MANAGEMENT
+// ============================================================
+
+function renderGoalsList() {
+  const container = document.getElementById('goals-list');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const addBtn = document.getElementById('btn-add-goal');
+  if (addBtn) {
+    addBtn.disabled =
+      _draft.goalsOrder.length >= 5;
+    addBtn.style.opacity =
+      _draft.goalsOrder.length >= 5 ? '0.5' : '1';
+  }
+
+  _draft.goalsOrder.forEach((goal, index) => {
+    const row = document.createElement('div');
+    row.className    = 'goal-row';
+    row.draggable    = true;
+    row.dataset.index = index;
+
+    row.innerHTML = `
+      <span class="goal-drag-handle"
+        aria-hidden="true">⠿</span>
+      <input type="text"
+        id="goal-input-${index}"
+        value="${escapeHtml(goal)}"
+        aria-label="Goal ${index + 1}"
+      />
+      <button class="btn-danger btn-small"
+        aria-label="Delete goal ${index + 1}"
+        onclick="deleteGoal(${index})">✕</button>
+    `;
+
+    // Drag and drop events
+    row.addEventListener('dragstart', (e) => {
+      _dragSrcIndex = index;
+      e.dataTransfer.effectAllowed = 'move';
+      row.style.opacity = '0.5';
+    });
+
+    row.addEventListener('dragend', () => {
+      row.style.opacity = '1';
+    });
+
+    row.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+    });
+
+    row.addEventListener('drop', (e) => {
+      e.preventDefault();
+      if (_dragSrcIndex === null ||
+          _dragSrcIndex === index) return;
+
+      const moved = _draft.goalsOrder.splice(
+        _dragSrcIndex, 1
+      )[0];
+      _draft.goalsOrder.splice(index, 0, moved);
+      _dragSrcIndex = null;
+      renderGoalsList();
+      saveDraft();
+    });
+
+    // Save goal text on blur
+    const input =
+      document.getElementById(`goal-input-${index}`);
+    row.appendChild(document.createElement('span'));
+
+    container.appendChild(row);
+
+    document.getElementById(`goal-input-${index}`)
+      .addEventListener('blur', () => {
+        const val =
+          document.getElementById(`goal-input-${index}`)
+            .value.trim();
+        if (val !== _draft.goalsOrder[index]) {
+          _draft.goalsOrder[index] = val;
+          saveDraft();
+        }
+      });
+  });
+}
+
+function addGoal() {
+  if (_draft.goalsOrder.length >= 5) return;
+  _draft.goalsOrder.push('New goal — click to edit');
+  renderGoalsList();
+  saveDraft();
+
+  // Focus the new input
+  const newIndex = _draft.goalsOrder.length - 1;
+  setTimeout(() => {
+    const input =
+      document.getElementById(`goal-input-${newIndex}`);
+    if (input) {
+      input.focus();
+      input.select();
+    }
+  }, 50);
+}
+
+function deleteGoal(index) {
+  if (_draft.goalsOrder.length <= 1) {
+    alert('You must have at least one goal.');
+    return;
+  }
+  if (!confirm('Delete this goal?')) return;
+  _draft.goalsOrder.splice(index, 1);
+  renderGoalsList();
+  saveDraft();
+}
+
+function randomiseGoals() {
+  _draft.goalsOrder =
+    fisherYatesShuffle(_draft.goalsOrder);
+  renderGoalsList();
+  saveDraft();
+}
+
+// ============================================================
+// DRAFT AND PUBLISH
+// ============================================================
+
+function saveDraft() {
+  if (!window._activeSessionId) return;
+
+  const { _db: db, _ref: ref, _set: set } = window;
+  const sessionId = window._activeSessionId;
+
+  set(
+    ref(db, `skillrealms/sessions/${sessionId}/draft`),
+    _draft
+  ).then(() => {
+    updatePreview();
+  }).catch(err =>
+    console.warn('Error saving draft:', err.message)
+  );
+}
+
+function updatePreview() {
+  const frame =
+    document.getElementById('display-preview-frame');
+  if (!frame) return;
+
+  // Reload the iframe to reflect latest draft state
+  const src = frame.src;
+  frame.src = '';
+  setTimeout(() => { frame.src = src; }, 50);
+}
+
+function publishDisplay() {
+  if (!window._activeSessionId) return;
+
+  const { _db: db, _ref: ref, _get: get, _update: update } =
+    window;
+  const sessionId = window._activeSessionId;
+
+  get(ref(db, `skillrealms/sessions/${sessionId}/published`))
+    .then(snapshot => {
+      const existing = snapshot.exists()
+        ? snapshot.val() : {};
+
+      const newPublished = {
+        phase:            _draft.phase,
+        showKhaosHealth:  _draft.showKhaosHealth,
+        showRoundDamage:  _draft.showRoundDamage,
+        goalsOrder:       _draft.goalsOrder,
+        shootTargets:     existing.shootTargets     || [],
+        lastRoundTargets: existing.lastRoundTargets || []
+      };
+
+      return update(
+        ref(db,
+          `skillrealms/sessions/${sessionId}/published`),
+        newPublished
+      );
+    })
+    .then(() => {
+      const status =
+        document.getElementById('publish-status');
+      status.textContent = 'Published successfully.';
+      setTimeout(() => {
+        status.textContent = '';
+      }, 3000);
+    })
+    .catch(err =>
+      alert('Error publishing: ' + err.message)
+    );
+}
+
+function clearDisplayTargets() {
+  if (!confirm(
+    'Clear the current targets from the room display?'
+  )) return;
+
+  const { _db: db, _ref: ref, _update: update } = window;
+  const sessionId = window._activeSessionId;
+
+  update(
+    ref(db,
+      `skillrealms/sessions/${sessionId}/published`),
+    { shootTargets: [] }
+  ).catch(err =>
+    alert('Error clearing targets: ' + err.message)
+  );
+}
+
+function renderDisplayTargets(current, last) {
+  const currentEl =
+    document.getElementById('display-current-targets');
+  const lastEl    =
+    document.getElementById('display-last-targets');
+
+  if (!currentEl || !lastEl) return;
+
+  // Current targets
+  if (!current || current.length === 0) {
+    currentEl.innerHTML =
+      '<p class="body-text muted">No targets published yet.</p>';
+  } else {
+    currentEl.innerHTML = current.map(teamId => {
+      const team = _teams.find(t => t.teamId === teamId);
+      const name = team ? team.teamName : teamId;
+      return `<div class="display-target-item">
+        ${escapeHtml(name)}
+      </div>`;
+    }).join('');
+  }
+
+  // Last round targets
+  if (!last || last.length === 0) {
+    lastEl.innerHTML =
+      '<p class="body-text muted">—</p>';
+  } else {
+    lastEl.innerHTML = last.map(teamId => {
+      const team = _teams.find(t => t.teamId === teamId);
+      const name = team ? team.teamName : teamId;
+      return `<div class="display-last-target-item">
+        ${escapeHtml(name)}
+      </div>`;
+    }).join('');
+  }
+}
+
+// ============================================================
+// DRAFT AND PUBLISH
+// ============================================================
+
+function saveDraft() {
+  if (!window._activeSessionId) return;
+
+  const { _db: db, _ref: ref, _set: set } = window;
+  const sessionId = window._activeSessionId;
+
+  set(
+    ref(db, `skillrealms/sessions/${sessionId}/draft`),
+    _draft
+  ).then(() => {
+    updatePreview();
+  }).catch(err =>
+    console.warn('Error saving draft:', err.message)
+  );
+}
+
+function updatePreview() {
+  const frame =
+    document.getElementById('display-preview-frame');
+  if (!frame) return;
+  const src = frame.src;
+  frame.src = '';
+  setTimeout(() => { frame.src = src; }, 50);
+}
+
+function publishDisplay() {
+  if (!window._activeSessionId) return;
+
+  const { _db: db, _ref: ref, _get: get, _update: update } =
+    window;
+  const sessionId = window._activeSessionId;
+
+  get(ref(db,
+    `skillrealms/sessions/${sessionId}/published`))
+    .then(snapshot => {
+      const existing = snapshot.exists()
+        ? snapshot.val() : {};
+
+      const newPublished = {
+        phase:            _draft.phase,
+        showKhaosHealth:  _draft.showKhaosHealth,
+        showRoundDamage:  _draft.showRoundDamage,
+        goalsOrder:       _draft.goalsOrder,
+        shootTargets:     existing.shootTargets     || [],
+        lastRoundTargets: existing.lastRoundTargets || []
+      };
+
+      return update(
+        ref(db,
+          `skillrealms/sessions/${sessionId}/published`),
+        newPublished
+      );
+    })
+    .then(() => {
+      const status =
+        document.getElementById('publish-status');
+      if (status) {
+        status.textContent = 'Published successfully.';
+        setTimeout(() => {
+          status.textContent = '';
+        }, 3000);
+      }
+    })
+    .catch(err =>
+      alert('Error publishing: ' + err.message)
+    );
+}
+
+function clearDisplayTargets() {
+  if (!confirm(
+    'Clear the current targets from the room display?'
+  )) return;
+
+  const { _db: db, _ref: ref, _update: update } = window;
+  const sessionId = window._activeSessionId;
+
+  update(
+    ref(db,
+      `skillrealms/sessions/${sessionId}/published`),
+    { shootTargets: [] }
+  ).catch(err =>
+    alert('Error clearing targets: ' + err.message)
+  );
+}
+
+function renderDisplayTargets(current, last) {
+  const currentEl =
+    document.getElementById('display-current-targets');
+  const lastEl    =
+    document.getElementById('display-last-targets');
+
+  if (!currentEl || !lastEl) return;
+
+  if (!current || current.length === 0) {
+    currentEl.innerHTML =
+      '<p class="body-text muted">' +
+      'No targets published yet.</p>';
+  } else {
+    currentEl.innerHTML = current.map(teamId => {
+      const team = _teams.find(t => t.teamId === teamId);
+      const name = team ? team.teamName : teamId;
+      return `<div class="display-target-item">
+        ${escapeHtml(name)}
+      </div>`;
+    }).join('');
+  }
+
+  if (!last || last.length === 0) {
+    lastEl.innerHTML =
+      '<p class="body-text muted">—</p>';
+  } else {
+    lastEl.innerHTML = last.map(teamId => {
+      const team = _teams.find(t => t.teamId === teamId);
+      const name = team ? team.teamName : teamId;
+      return `<div class="display-last-target-item">
+        ${escapeHtml(name)}
+      </div>`;
+    }).join('');
+  }
 }
 
 // ============================================================

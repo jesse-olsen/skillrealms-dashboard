@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0" />
+  <title>SkillRealms — Room Display</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect"
+    href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Share+Tech+Mono&family=Inter:wght@400;600&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    :root {
+      --navy:        #193059;
+      --deep-purple: #442E89;
+      --blue:        #64A2D8;
+      --purple:      #836DB1;
+      --teal:        #58BDC9;
+      --deep-teal:   #0A5356;
+      --peach:       #F79A6F;
+      --orange:      #F15A22;
+      --pink:        #F2ACCD;
+      --magenta:     #EE4D9B;
+      --off-white:   #EFEEED;
+      --white:       #FFFFFF;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--deep-purple);
+      font-family: 'Inter', sans-serif;
+      color: var(--off-white);
+    }
+
+    /* --- Layout --- */
+    .display-root {
+      width: 1920px;
+      height: 1080px;
+      display: grid;
+      grid-template-columns: 520px 1fr;
+      grid-template-rows: 1fr;
+      position: relative;
+    }
+
+    /* --- Left Panel --- */
+    .left-panel {
+      background: rgba(0, 0, 0, 0.25);
+      border-right: 2px solid rgba(131, 109, 177, 0.4);
+      display: flex;
+      flex-direction: column;
+      padding: 60px 48px;
+      gap: 48px;
+    }
+
+    .logo-area {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .logo-title {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 64px;
+      color: var(--white);
+      line-height: 1;
+    }
+
+    .logo-subtitle {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--pink);
+    }
+
+    /* --- Goals --- */
+    .goals-area {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .goals-heading {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--pink);
+      margin-bottom: 4px;
+    }
+
+    .goal-item {
+      font-family: 'Inter', sans-serif;
+      font-size: 22px;
+      color: var(--off-white);
+      line-height: 1.4;
+      padding-left: 20px;
+      border-left: 3px solid var(--teal);
+    }
+
+    /* --- Round and Phase --- */
+    .round-area {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .round-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--pink);
+    }
+
+    .round-value {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 48px;
+      color: var(--teal);
+      line-height: 1;
+    }
+
+    .phase-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 18px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--off-white);
+      opacity: 0.7;
+    }
+
+    /* --- Right Panel --- */
+    .right-panel {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      padding: 60px 64px;
+      gap: 40px;
+    }
+
+    /* --- Khaos Area --- */
+    .khaos-area {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 48px;
+      align-items: center;
+    }
+
+    /* --- Phase Instruction --- */
+    .phase-instruction-area {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      justify-content: center;
+    }
+
+    .phase-number {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 18px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--pink);
+    }
+
+    .phase-heading {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 72px;
+      color: var(--white);
+      line-height: 1.1;
+    }
+
+    .phase-body {
+      font-family: 'Inter', sans-serif;
+      font-size: 28px;
+      color: var(--off-white);
+      line-height: 1.5;
+      max-width: 800px;
+    }
+
+    /* --- Khaos Image --- */
+    .khaos-image-area {
+      width: 400px;
+      height: 400px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .khaos-stage-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 24px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--white);
+    }
+
+    /* Stage placeholder colours */
+    .stage-healthy   { background: var(--teal); }
+    .stage-scratched { background: var(--blue); }
+    .stage-wounded   { background: var(--peach); }
+    .stage-serious   { background: var(--orange); }
+    .stage-critical  { background: var(--magenta); }
+    .stage-defeated  { background: var(--purple); }
+
+    /* --- Bottom Bar --- */
+    .bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(131, 109, 177, 0.4);
+      padding-top: 24px;
+      gap: 32px;
+    }
+
+    .khaos-health-display {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .khaos-health-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--pink);
+    }
+
+    .khaos-health-value {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 40px;
+      color: var(--teal);
+    }
+
+    .khaos-health-bar-wrap {
+      flex: 1;
+      height: 16px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .khaos-health-bar-fill {
+      height: 100%;
+      background: var(--teal);
+      border-radius: 8px;
+      transition: width 0.5s ease;
+    }
+
+    /* --- Targets Area --- */
+    .targets-area {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 280px;
+    }
+
+    .targets-heading {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--pink);
+    }
+
+    .target-name {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 28px;
+      color: var(--peach);
+    }
+
+    .last-targets-heading {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--purple);
+      margin-top: 8px;
+    }
+
+    .last-target-name {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 16px;
+      color: var(--purple);
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="display-root">
+
+    <!-- Left Panel -->
+    <div class="left-panel">
+
+      <div class="logo-area">
+        <div class="logo-title">SkillRealms</div>
+        <div class="logo-subtitle">Khaos, the Multiversal Mecha-Dragon</div>
+      </div>
+
+      <div class="goals-area">
+        <div class="goals-heading">Your Goals</div>
+        <div id="goals-display">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+      <div class="round-area">
+        <div class="round-label">Round</div>
+        <div class="round-value" id="display-round">—</div>
+        <div class="phase-label" id="display-phase-label">
+          —
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right Panel -->
+    <div class="right-panel">
+
+      <div class="khaos-area">
+
+        <div class="phase-instruction-area">
+          <div class="phase-number"
+            id="display-phase-number"></div>
+          <div class="phase-heading"
+            id="display-phase-heading">—</div>
+          <div class="phase-body"
+            id="display-phase-body"></div>
+        </div>
+
+        <div class="khaos-image-area"
+          id="khaos-image-area">
+          <span class="khaos-stage-label"
+            id="khaos-stage-label">Healthy</span>
+        </div>
+
+      </div>
+
+      <div class="bottom-bar">
+
+        <div class="khaos-health-display"
+          id="health-display-area">
+          <div class="khaos-health-label">
+            Khaos Health
+          </div>
+          <div class="khaos-health-value"
+            id="display-health-value">—</div>
+          <div class="khaos-health-bar-wrap">
+            <div class="khaos-health-bar-fill"
+              id="display-health-bar"
+              style="width: 100%;">
+            </div>
+          </div>
+        </div>
+
+        <div class="targets-area">
+          <div class="targets-heading"
+            id="targets-heading"
+            style="display:none;">
+            Khaos Targets
+          </div>
+          <div id="display-targets-list"></div>
+          <div class="last-targets-heading"
+            id="last-targets-heading"
+            style="display:none;">
+            Last Round
+          </div>
+          <div id="display-last-targets-list"></div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp }
+      from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, onValue }
+      from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCAvIJmzexSHYhV0jfOUstWa7zhJwcnnDg",
+      authDomain: "skillrealms-dashboard.firebaseapp.com",
+      databaseURL: "https://skillrealms-dashboard-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "skillrealms-dashboard",
+      storageBucket: "skillrealms-dashboard.firebasestorage.app",
+      messagingSenderId: "955135678588",
+      appId: "1:955135678588:web:f2fe6aec2b8bb5650a11f9"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db  = getDatabase(app);
+
+    // Determine mode — preview reads draft, display reads published
+    const params  =
+      new URLSearchParams(window.location.search);
+    const mode    = params.get('mode') || 'display';
+    const isPreview = mode === 'preview';
+
+    // Get active session ID
+    // Preview reads from localStorage (same origin as GM)
+    // Display reads from localStorage too
+    const sessionId =
+      localStorage.getItem('activeSessionId');
+
+    if (!sessionId) {
+      document.getElementById('display-phase-heading')
+        .textContent = 'Waiting for session...';
+    } else {
+      const dataPath = isPreview
+        ? `skillrealms/sessions/${sessionId}/draft`
+        : `skillrealms/sessions/${sessionId}/published`;
+
+      // Listen for published/draft state changes
+      onValue(ref(db, dataPath), (snapshot) => {
+        if (!snapshot.exists()) return;
+        const data = snapshot.val();
+        updatePhase(data.phase || 'Phase1');
+        updateGoals(data.goalsOrder || []);
+        updateHealthVisibility(
+          data.showKhaosHealth || false
+        );
+      });
+
+      // Listen for meta changes
+      onValue(
+        ref(db,
+          `skillrealms/sessions/${sessionId}/meta`),
+        (snapshot) => {
+          if (!snapshot.exists()) return;
+          const meta = snapshot.val();
+          updateRound(
+            meta.currentRound, meta.maxRounds
+          );
+          updateKhaosStage(meta.khaosVisualStage);
+          updateHealthBar(
+            meta.khaosCurrentHealth,
+            meta.khaosMaxHealth
+          );
+        }
+      );
+
+      // Listen for published targets
+      // (both preview and display read from published
+      // for targets — targets are sent explicitly)
+      onValue(
+        ref(db,
+          `skillrealms/sessions/${sessionId}/published`),
+        (snapshot) => {
+          if (!snapshot.exists()) return;
+          const pub = snapshot.val();
+          updateTargets(
+            pub.shootTargets     || [],
+            pub.lastRoundTargets || []
+          );
+        }
+      );
+    }
+
+    // --------------------------------------------------------
+    // Phase instructions
+    // --------------------------------------------------------
+
+    const phases = {
+      Phase1: {
+        number:  'Phase 1',
+        heading: 'Plan & Communicate',
+        body:    'Talk with your team and with other teams ' +
+                 'about what action you want to take. ' +
+                 'You can communicate even if you are unconscious.'
+      },
+      Phase2: {
+        number:  'Phase 2',
+        heading: 'Wait to Roll',
+        body:    'While you are waiting, check to see if ' +
+                 'other members or other teams need help ' +
+                 'understanding the game or deciding what to do.'
+      },
+      Phase3: {
+        number:  'Phase 3',
+        heading: 'Roll',
+        body:    'Everyone rolls now — unless you are ' +
+                 'unconscious, in which case you do not ' +
+                 'roll this round.'
+      },
+      Phase4: {
+        number:  'Phase 4',
+        heading: 'Report Results',
+        body:    'Apply any Boosts before totalling your ' +
+                 'damage. If you Healed someone, tell them ' +
+                 'how many hearts they get — they cannot go ' +
+                 'above their maximum. Add up all of your ' +
+                 'team\'s attack damage and report it on your ' +
+                 'Team Information Sheet and Attack Report. ' +
+                 'Make sure the GM or staff records your damage.'
+      }
+    };
+
+    function updatePhase(phase) {
+      const p = phases[phase] || phases['Phase1'];
+      document.getElementById('display-phase-number')
+        .textContent = p.number;
+      document.getElementById('display-phase-heading')
+        .textContent = p.heading;
+      document.getElementById('display-phase-body')
+        .textContent = p.body;
+      document.getElementById('display-phase-label')
+        .textContent = p.heading;
+    }
+
+    function updateGoals(goals) {
+      const container =
+        document.getElementById('goals-display');
+      container.innerHTML = goals.map(g => `
+        <div class="goal-item">${escapeHtml(g)}</div>
+      `).join('');
+    }
+
+    function updateRound(current, max) {
+      document.getElementById('display-round')
+        .textContent =
+        `${current} of ${max}`;
+    }
+
+    function updateKhaosStage(stage) {
+      const area =
+        document.getElementById('khaos-image-area');
+      const label =
+        document.getElementById('khaos-stage-label');
+
+      const stageClasses = [
+        'stage-healthy', 'stage-scratched',
+        'stage-wounded', 'stage-serious',
+        'stage-critical', 'stage-defeated'
+      ];
+      area.classList.remove(...stageClasses);
+      area.classList.add(
+        `stage-${(stage || 'healthy').toLowerCase()}`
+      );
+      label.textContent = stage || 'Healthy';
+    }
+
+    function updateHealthBar(current, max) {
+      const pct = max > 0
+        ? Math.max(0, Math.min(100,
+            (current / max) * 100))
+        : 100;
+      document.getElementById('display-health-bar')
+        .style.width = `${pct}%`;
+      document.getElementById('display-health-value')
+        .textContent =
+        `${current} / ${max}`;
+    }
+
+    function updateHealthVisibility(show) {
+      const area =
+        document.getElementById('health-display-area');
+      if (area) area.style.display =
+        show ? 'flex' : 'none';
+    }
+
+    function updateTargets(current, last) {
+      const listEl =
+        document.getElementById('display-targets-list');
+      const headingEl =
+        document.getElementById('targets-heading');
+      const lastListEl =
+        document.getElementById(
+          'display-last-targets-list');
+      const lastHeadingEl =
+        document.getElementById('last-targets-heading');
+
+      if (current && current.length > 0) {
+        headingEl.style.display = 'block';
+        listEl.innerHTML = current.map(name => `
+          <div class="target-name">
+            ${escapeHtml(name)}
+          </div>
+        `).join('');
+      } else {
+        headingEl.style.display = 'none';
+        listEl.innerHTML = '';
+      }
+
+      if (last && last.length > 0) {
+        lastHeadingEl.style.display = 'block';
+        lastListEl.innerHTML = last.map(name => `
+          <div class="last-target-name">
+            ${escapeHtml(name)}
+          </div>
+        `).join('');
+      } else {
+        lastHeadingEl.style.display = 'none';
+        lastListEl.innerHTML = '';
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+  </script>
+
+</body>
+</html>

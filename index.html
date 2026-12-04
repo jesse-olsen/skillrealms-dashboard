@@ -368,9 +368,171 @@
 
       <!-- DISPLAY TAB -->
       <section id="tab-display" class="tab-panel">
-        <h2>Display</h2>
-        <p class="body-text">Room display controls will appear here.</p>
+
+        <div id="display-no-session" class="alert">
+          No active session. Go to the Sessions tab to create
+          or resume a session.
+        </div>
+
+        <div id="display-form" class="hidden">
+          <div class="display-layout">
+
+            <!-- Left column: controls -->
+            <div class="display-controls">
+
+              <!-- Phase selector -->
+              <div class="card mb-2">
+                <h3>Phase Instruction</h3>
+                <p class="body-text muted mb-2">
+                  Select the current phase to show players.
+                </p>
+                <div class="phase-buttons">
+                  <button class="phase-btn"
+                    data-phase="Phase1"
+                    onclick="selectPhase('Phase1')">
+                    <span class="phase-btn-number">1</span>
+                    <span class="phase-btn-label">
+                      Plan &amp; Communicate
+                    </span>
+                  </button>
+                  <button class="phase-btn"
+                    data-phase="Phase2"
+                    onclick="selectPhase('Phase2')">
+                    <span class="phase-btn-number">2</span>
+                    <span class="phase-btn-label">
+                      Wait to Roll
+                    </span>
+                  </button>
+                  <button class="phase-btn"
+                    data-phase="Phase3"
+                    onclick="selectPhase('Phase3')">
+                    <span class="phase-btn-number">3</span>
+                    <span class="phase-btn-label">
+                      Roll
+                    </span>
+                  </button>
+                  <button class="phase-btn"
+                    data-phase="Phase4"
+                    onclick="selectPhase('Phase4')">
+                    <span class="phase-btn-number">4</span>
+                    <span class="phase-btn-label">
+                      Report Results
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Visibility toggles -->
+              <div class="card mb-2">
+                <h3>Visibility</h3>
+                <div class="toggle-row">
+                  <label class="toggle-label"
+                    for="toggle-khaos-health">
+                    Show Khaos Health on display
+                  </label>
+                  <button class="toggle-btn"
+                    id="toggle-khaos-health"
+                    role="switch"
+                    aria-checked="false"
+                    onclick="toggleDisplayOption(
+                      'showKhaosHealth')">
+                    Off
+                  </button>
+                </div>
+                <div class="toggle-row mt-1">
+                  <label class="toggle-label"
+                    for="toggle-round-damage">
+                    Show round damage total on display
+                  </label>
+                  <button class="toggle-btn"
+                    id="toggle-round-damage"
+                    role="switch"
+                    aria-checked="false"
+                    onclick="toggleDisplayOption(
+                      'showRoundDamage')">
+                    Off
+                  </button>
+                </div>
+              </div>
+
+              <!-- Goals management -->
+              <div class="card mb-2">
+                <div class="panel-header">
+                  <h3>Goals</h3>
+                  <button class="btn-secondary btn-small"
+                    id="btn-randomise-goals"
+                    onclick="randomiseGoals()">
+                    Randomise Order
+                  </button>
+                </div>
+                <p class="body-text muted mb-2">
+                  Drag to reorder. Up to 5 goals.
+                </p>
+                <div id="goals-list">
+                  <!-- Injected by JS -->
+                </div>
+                <button class="btn-secondary btn-small mt-2"
+                  id="btn-add-goal"
+                  onclick="addGoal()">
+                  + Add Goal
+                </button>
+              </div>
+
+              <!-- Shoot targets -->
+              <div class="card mb-2">
+                <h3>Shoot Targets</h3>
+                <div id="display-current-targets">
+                  <p class="body-text muted">
+                    No targets published yet.
+                  </p>
+                </div>
+                <button class="btn-danger btn-small mt-2"
+                  id="btn-clear-display-targets"
+                  onclick="clearDisplayTargets()">
+                  Clear Targets from Display
+                </button>
+                <div class="mt-2">
+                  <span class="label">Last Round</span>
+                  <div id="display-last-targets">
+                    <p class="body-text muted">—</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Publish -->
+              <div class="card mb-2">
+                <button class="btn-primary"
+                  id="btn-publish-display"
+                  onclick="publishDisplay()">
+                  Publish to Room Display
+                </button>
+                <p class="body-text muted mt-1"
+                  id="publish-status"></p>
+              </div>
+
+            </div>
+
+            <!-- Right column: preview -->
+            <div class="display-preview-column">
+              <span class="label mb-1">Preview</span>
+              <div class="display-preview-wrapper">
+                <iframe
+                  id="display-preview-frame"
+                  src="display.html?mode=preview"
+                  title="Room display preview"
+                  scrolling="no">
+                </iframe>
+              </div>
+              <p class="body-text muted mt-1">
+                Preview only — changes are not live until
+                you click Publish.
+              </p>
+            </div>
+
+          </div>
+        </div>
       </section>
+
 
     </main>
 
