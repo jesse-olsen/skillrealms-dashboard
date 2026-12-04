@@ -73,6 +73,11 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-submit-damage')
     .addEventListener('click', submitRoundDamage);
 
+  const publishBtn =
+    document.getElementById('btn-publish-display');
+  if (publishBtn)
+    publishBtn.addEventListener('click', publishDisplay);
+
   loadSessions();
 });
 

@@ -492,10 +492,14 @@
 
       // Listen for published/draft state changes
       onValue(ref(db, dataPath), (snapshot) => {
-        if (!snapshot.exists()) return;
-        const data = snapshot.val();
+        const data = snapshot.exists()
+          ? snapshot.val() : {};
         updatePhase(data.phase || 'Phase1');
-        updateGoals(data.goalsOrder || []);
+        updateGoals(data.goalsOrder || [
+          'Have fun, and ensure others can also have fun.',
+          'Defeat Khaos.',
+          'Ensure everyone ends the game conscious.'
+        ]);
         updateHealthVisibility(
           data.showKhaosHealth || false
         );
