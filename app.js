@@ -1979,6 +1979,7 @@ function calculateTargets() {
           );
           _currentTargets = targets;
           renderTargetingResults(targets);
+          updateAdvanceRoundButton(meta);
         });
     })
     .catch(err =>
