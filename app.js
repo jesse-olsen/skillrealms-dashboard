@@ -1978,54 +1978,17 @@ function loadDisplayTab(meta) {
     .classList.add('hidden');
   document.getElementById('display-form')
     .classList.remove('hidden');
-  // Set preview URL immediately with session ID
-  const previewFrame =
-    document.getElementById('display-preview-frame');
-  if (previewFrame) {
-    previewFrame.src =
-      `display.html?mode=preview&session=${sessionId}`;
-  }
 
-  // Load draft state from Firebase if it exists
   const { _db: db, _ref: ref, _onValue: onValue } = window;
   const sessionId = window._activeSessionId;
 
-  onValue(
-    ref(db, `skillrealms/sessions/${sessionId}/draft`),
-    (snapshot) => {
-      if (snapshot.exists()) {
-        const saved = snapshot.val();
-        _draft.phase           = saved.phase || 'Phase1';
-        _draft.showKhaosHealth =
-          saved.showKhaosHealth || false;
-        _draft.showRoundDamage =
-          saved.showRoundDamage || false;
-        _draft.goalsOrder      = saved.goalsOrder || [
-          'Have fun, and ensure others can also have fun',
-          'Defeat Khaos',
-          'Ensure everyone ends the game conscious'
-        ];
-      }
-      renderDisplayControls();
-    }
-  );
-
-  // Listen for published target changes
-  onValue(
-    ref(db, `skillrealms/sessions/${sessionId}/published`),
-   (snapshot) => {
-      if (!snapshot.exists()) return;
-      const pub = snapshot.val();
-      renderDisplayTargets(
-        pub.shootTargets     || [],
-        pub.lastRoundTargets || []
-      );
-    }
-  );
-
-  // Load preview with session ID in URL
-  updatePreview();
-}
+  // Set preview URL immediately with session ID
+  const previewFrame =
+    document.getElementById('display-preview-frame');
+  if (previewFrame && sessionId) {
+    previewFrame.src =
+      `display.html?mode=preview&session=${sessionId}`;
+  }
 
 function renderDisplayControls() {
   // Update phase buttons
