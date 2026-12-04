@@ -1982,14 +1982,6 @@ function loadDisplayTab(meta) {
   const { _db: db, _ref: ref, _onValue: onValue } = window;
   const sessionId = window._activeSessionId;
 
-  // Set preview URL immediately with session ID
-  const previewFrame =
-    document.getElementById('display-preview-frame');
-  if (previewFrame && sessionId) {
-    previewFrame.src =
-      `display.html?mode=preview&session=${sessionId}`;
-  }
-
   onValue(
     ref(db, `skillrealms/sessions/${sessionId}/draft`),
     (snapshot) => {
@@ -2023,8 +2015,13 @@ function loadDisplayTab(meta) {
     }
   );
 
-  // Load preview with session ID in URL
-  updatePreview();
+  // Set preview URL with session ID
+  const previewFrame =
+    document.getElementById('display-preview-frame');
+  if (previewFrame && sessionId) {
+    previewFrame.src =
+      `display.html?mode=preview&session=${sessionId}`;
+  }
 }
 
 function renderDisplayControls() {
