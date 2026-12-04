@@ -1421,8 +1421,9 @@ function loadBattleTab(meta) {
 }
 
 function updateBattleDisplay(meta) {
-  document.getElementById('battle-round-display')
-    .textContent =
+  const roundEl =
+    document.getElementById('battle-round-display');
+  if (roundEl) roundEl.textContent =
     `${meta.currentRound} of ${meta.maxRounds}`;
 
   const battleHealthEl =
