@@ -819,6 +819,13 @@ input:disabled {
   gap: 0.25rem;
 }
 
+.battle-health-row {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
 /* --- Utility --- */
 .mt-1 { margin-top: 0.5rem; }
 .mt-2 { margin-top: 1rem; }
