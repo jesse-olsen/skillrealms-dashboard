@@ -2195,9 +2195,7 @@ function saveDraft() {
   set(
     ref(db, `skillrealms/sessions/${sessionId}/draft`),
     _draft
-  ).then(() => {
-    updatePreview();
-  }).catch(err =>
+  ).catch(err =>
     console.warn('Error saving draft:', err.message)
   );
 }
@@ -2323,22 +2321,6 @@ function renderDisplayTargets(current, last) {
 // ============================================================
 // DRAFT AND PUBLISH
 // ============================================================
-
-function saveDraft() {
-  if (!window._activeSessionId) return;
-
-  const { _db: db, _ref: ref, _set: set } = window;
-  const sessionId = window._activeSessionId;
-
-  set(
-    ref(db, `skillrealms/sessions/${sessionId}/draft`),
-    _draft
-  ).then(() => {
-    updatePreview();
-  }).catch(err =>
-    console.warn('Error saving draft:', err.message)
-  );
-}
 
 function updatePreview() {
   const frame =
