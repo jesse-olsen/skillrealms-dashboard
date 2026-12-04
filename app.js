@@ -1688,12 +1688,21 @@ function advanceRound() {
             const currentTargets =
               pub.shootTargets || [];
 
+            const currentTargetNames =
+              currentTargets.map(id => {
+                const team =
+                  _teams.find(t => t.teamId === id);
+                return team ? team.teamName : id;
+              });
+
             return update(
               ref(db,
                 `skillrealms/sessions/${sessionId}/published`),
               {
-                shootTargets:     [],
-                lastRoundTargets: currentTargets
+                shootTargets:          [],
+                shootTargetNames:      [],
+                lastRoundTargets:      currentTargets,
+                lastRoundTargetNames:  currentTargetNames
               }
             );
           }).then(() =>

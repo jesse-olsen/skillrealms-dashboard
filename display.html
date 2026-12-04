@@ -657,9 +657,10 @@
               if (!snapshot.exists()) return;
               const pub = snapshot.val();
               updateTargets(
-                pub.shootTargetNames  ||
-                  pub.shootTargets    || [],
-                pub.lastRoundTargets  || [],
+                pub.shootTargetNames      ||
+                  pub.shootTargets        || [],
+                pub.lastRoundTargetNames  ||
+                  pub.lastRoundTargets    || [],
                 _teamNames
               );
             }
@@ -852,8 +853,15 @@
         document.getElementById('last-targets-heading');
 
       // Resolve team ID to name
+      // If already a name (not an ID), return as-is
       function resolveName(id) {
-        return _teamNamesCache[id] || id;
+        if (_teamNamesCache[id]) return _teamNamesCache[id];
+        // Check if it looks like a generated ID
+        // (short alphanumeric) or a real name
+        const looksLikeId = /^[a-z0-9]{8,}$/.test(id);
+        return looksLikeId
+          ? (_teamNamesCache[id] || id)
+          : id;
       }
 
       // Update inline targets if Phase3 is active
