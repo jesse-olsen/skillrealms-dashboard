@@ -1303,15 +1303,26 @@ function loadBattleTab(meta) {
 
   updateBattleDisplay(meta);
 
-  // Wire up buttons
-  document.getElementById('btn-apply-health')
-    .onclick = applyHealthAdjustment;
-  document.getElementById('btn-calculate-targets')
-    .onclick = calculateTargets;
-  document.getElementById('btn-reroll-targets')
-    .onclick = rerollTargets;
-  document.getElementById('btn-send-targets')
-    .onclick = sendTargetsToDisplay;
+  // Wire up buttons safely
+  const applyBtn =
+    document.getElementById('btn-apply-health');
+  if (applyBtn)
+    applyBtn.onclick = applyHealthAdjustment;
+
+  const calcBtn =
+    document.getElementById('btn-calculate-targets');
+  if (calcBtn)
+    calcBtn.onclick = calculateTargets;
+
+  const rerollBtn =
+    document.getElementById('btn-reroll-targets');
+  if (rerollBtn)
+    rerollBtn.onclick = rerollTargets;
+
+  const sendBtn =
+    document.getElementById('btn-send-targets');
+  if (sendBtn)
+    sendBtn.onclick = sendTargetsToDisplay;
 
   // Listen for meta changes
   const { _db: db, _ref: ref, _onValue: onValue } = window;
