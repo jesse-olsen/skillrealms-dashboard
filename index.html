@@ -42,9 +42,17 @@
       <section id="tab-sessions" class="tab-panel active">
         <div class="panel-header">
           <h2>Sessions</h2>
-          <button class="btn-primary" id="btn-new-session">
-            + New Session
-          </button>
+          <div class="flex gap-1 flex-wrap align-center">
+            <button class="btn-secondary btn-small"
+              id="btn-download-all-csv"
+              onclick="downloadAllSessionsCSV()">
+              Download All Sessions CSV
+            </button>
+            <button class="btn-primary"
+              id="btn-new-session">
+              + New Session
+            </button>
+          </div>
         </div>
 
         <div id="new-session-form" class="card hidden">
@@ -74,6 +82,22 @@
           <p class="body-text muted" id="sessions-empty-msg">
             No saved sessions yet. Create a new session to get started.
           </p>
+        </div>
+
+        <!-- Session Summary Modal -->
+        <div id="summary-modal" class="modal-overlay hidden">
+          <div class="modal-box">
+            <div class="modal-header">
+              <h2 id="summary-modal-title">Session Summary</h2>
+              <button class="btn-secondary btn-small"
+                onclick="closeSummaryModal()">
+                Close
+              </button>
+            </div>
+            <div id="summary-modal-content">
+              <!-- Injected by JS -->
+            </div>
+          </div>
         </div>
       </section>
 

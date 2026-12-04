@@ -246,11 +246,20 @@ function loadSessions() {
           </span>
         </div>
         <div class="session-item-actions">
-          ${session.gameStatus === 'Finished'
+          ${session.gameStatus !== 'Setup'
             ? `<button class="btn-secondary btn-small"
                  onclick="viewSummary('${session.sessionId}')">
                  View Summary
+               </button>
+               <button class="btn-secondary btn-small"
+                 onclick="downloadSessionCSV(
+                   '${session.sessionId}')">
+                 Download CSV
                </button>`
+            : ''
+          }
+          ${session.gameStatus === 'Finished'
+            ? ''
             : `<button class="btn-primary btn-small"
                  onclick="resumeSession('${session.sessionId}')">
                  ${session.gameStatus === 'Setup'
@@ -308,7 +317,379 @@ function deleteSession(sessionId) {
 }
 
 function viewSummary(sessionId) {
-  alert('Session summary will be available in a later stage.');
+  const { _db: db, _ref: ref, _get: get } = window;
+
+  get(ref(db, `skillrealms/sessions/${sessionId}`))
+    .then(snapshot => {
+      if (!snapshot.exists()) return;
+      const session = snapshot.val();
+      renderSummaryModal(session);
+    })
+    .catch(err =>
+      alert('Error loading summary: ' + err.message)
+    );
+}
+
+function renderSummaryModal(session) {
+  const meta   = session.meta   || {};
+  const teams  = session.teams  || {};
+  const rounds = session.rounds || {};
+
+  // Build team lookup
+  const teamList = Object.values(teams)
+    .filter(t => t.isActive !== false)
+    .sort((a, b) => a.teamNumber - b.teamNumber);
+
+  // Calculate per-team totals across all rounds
+  const teamTotals = {};
+  teamList.forEach(t => {
+    teamTotals[t.teamId] = {
+      teamName:    t.teamName,
+      teamNumber:  t.teamNumber,
+      playerCount: t.playerCount,
+      totalDamage: 0,
+      roundData:   []
+    };
+  });
+
+  const roundNumbers = Object.keys(rounds)
+    .map(Number)
+    .sort((a, b) => a - b);
+
+  roundNumbers.forEach(roundNum => {
+    const round = rounds[roundNum];
+    teamList.forEach(t => {
+      const entry = round[t.teamId] || {};
+      const damage = entry.damageReported || 0;
+      const perCapita = entry.perCapitaDamage || 0;
+      const targeted = entry.wasTargeted || false;
+      if (teamTotals[t.teamId]) {
+        teamTotals[t.teamId].totalDamage += damage;
+        teamTotals[t.teamId].roundData.push({
+          round:     roundNum,
+          damage,
+          perCapita: perCapita.toFixed(2),
+          targeted
+        });
+      }
+    });
+  });
+
+  const defeated =
+    meta.gameStatus === 'Defeated' ||
+    meta.khaosCurrentHealth === 0;
+  const roundsPlayed = roundNumbers.length;
+
+  // Build modal content
+  let html = '';
+
+  // Overview stats
+  html += `<div class="summary-stats-grid">`;
+  html += `
+    <div class="summary-stat">
+      <span class="summary-stat-label">Date</span>
+      <span class="summary-stat-value"
+        style="font-size:1.1rem;">
+        ${escapeHtml(meta.date || '—')}
+      </span>
+    </div>
+    <div class="summary-stat">
+      <span class="summary-stat-label">Difficulty</span>
+      <span class="summary-stat-value">
+        ${meta.difficulty || '—'}
+      </span>
+    </div>
+    <div class="summary-stat">
+      <span class="summary-stat-label">Rounds Played</span>
+      <span class="summary-stat-value">
+        ${roundsPlayed}
+      </span>
+    </div>
+    <div class="summary-stat">
+      <span class="summary-stat-label">Khaos Final Health</span>
+      <span class="summary-stat-value">
+        ${meta.khaosCurrentHealth} / ${meta.khaosMaxHealth}
+      </span>
+    </div>
+    <div class="summary-stat">
+      <span class="summary-stat-label">Outcome</span>
+      <span class="summary-stat-value
+        ${defeated ? 'stage-defeated' : 'stage-healthy'}"
+        style="font-size:1.1rem;">
+        ${defeated ? 'Khaos Defeated' : 'Khaos Survived'}
+      </span>
+    </div>
+  `;
+  html += `</div>`;
+
+  // Team totals table
+  html += `
+    <div class="summary-section">
+      <h3>Total Damage by Team</h3>
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Team</th>
+            <th>Players</th>
+            <th>Total Damage</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${Object.values(teamTotals).map(t => `
+            <tr>
+              <td>${t.teamNumber}</td>
+              <td>${escapeHtml(t.teamName)}</td>
+              <td>${t.playerCount}</td>
+              <td>${t.totalDamage}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  // Per-capita damage per round table
+  html += `
+    <div class="summary-section">
+      <h3>Per-Capita Damage by Round</h3>
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th>Round</th>
+            ${teamList.map(t =>
+              `<th>${escapeHtml(t.teamName)}</th>`
+            ).join('')}
+          </tr>
+        </thead>
+        <tbody>
+          ${roundNumbers.map(roundNum => `
+            <tr>
+              <td>${roundNum}</td>
+              ${teamList.map(t => {
+                const rd = teamTotals[t.teamId]
+                  .roundData.find(
+                    r => r.round === roundNum
+                  );
+                return `<td>${rd ? rd.perCapita : '—'}</td>`;
+              }).join('')}
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  // Shoot targets per round
+  html += `
+    <div class="summary-section">
+      <h3>Khaos Shoot Targets by Round</h3>
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th>Round</th>
+            <th>Teams Targeted</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${roundNumbers.map(roundNum => {
+            const targeted = teamList
+              .filter(t => {
+                const rd = teamTotals[t.teamId]
+                  .roundData.find(
+                    r => r.round === roundNum
+                  );
+                return rd && rd.targeted;
+              })
+              .map(t => t.teamName);
+            return `
+              <tr>
+                <td>${roundNum}</td>
+                <td>${targeted.length > 0
+                  ? escapeHtml(targeted.join(', '))
+                  : 'None recorded'}</td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  // Download button
+  html += `
+    <div class="mt-2">
+      <button class="btn-primary btn-small"
+        onclick="downloadSessionCSV('${session.meta.sessionId}')">
+        Download CSV
+      </button>
+    </div>
+  `;
+
+  // Set modal content and show
+  document.getElementById('summary-modal-title')
+    .textContent =
+    `Summary: ${escapeHtml(meta.sessionName)}`;
+  document.getElementById('summary-modal-content')
+    .innerHTML = html;
+  document.getElementById('summary-modal')
+    .classList.remove('hidden');
+}
+
+function closeSummaryModal() {
+  document.getElementById('summary-modal')
+    .classList.add('hidden');
+}
+
+function downloadSessionCSV(sessionId) {
+  const { _db: db, _ref: ref, _get: get } = window;
+
+  get(ref(db, `skillrealms/sessions/${sessionId}`))
+    .then(snapshot => {
+      if (!snapshot.exists()) return;
+      buildAndDownloadCSV(
+        [snapshot.val()],
+        `skillrealms-session-${sessionId}.csv`
+      );
+    })
+    .catch(err =>
+      alert('Error downloading CSV: ' + err.message)
+    );
+}
+
+function downloadAllSessionsCSV() {
+  const { _db: db, _ref: ref, _get: get } = window;
+
+  get(ref(db, 'skillrealms/sessions'))
+    .then(snapshot => {
+      if (!snapshot.exists()) {
+        alert('No sessions found.');
+        return;
+      }
+      const sessions = [];
+      snapshot.forEach(child => {
+        sessions.push(child.val());
+      });
+      buildAndDownloadCSV(
+        sessions,
+        'skillrealms-all-sessions.csv'
+      );
+    })
+    .catch(err =>
+      alert('Error downloading CSV: ' + err.message)
+    );
+}
+
+function buildAndDownloadCSV(sessions, filename) {
+  const rows = [];
+
+  // Header row
+  rows.push([
+    'Session Name',
+    'Date',
+    'Difficulty',
+    'Total Players',
+    'Khaos Max Health',
+    'Khaos Final Health',
+    'Outcome',
+    'Rounds Played',
+    'Team Number',
+    'Team Name',
+    'Player Count',
+    'Total Damage',
+    'Round',
+    'Round Damage',
+    'Per Capita Damage',
+    'Was Targeted'
+  ].join(','));
+
+  sessions.forEach(session => {
+    const meta   = session.meta   || {};
+    const teams  = session.teams  || {};
+    const rounds = session.rounds || {};
+
+    const teamList = Object.values(teams)
+      .filter(t => t.isActive !== false)
+      .sort((a, b) => a.teamNumber - b.teamNumber);
+
+    const roundNumbers = Object.keys(rounds)
+      .map(Number)
+      .sort((a, b) => a - b);
+
+    const defeated =
+      meta.gameStatus === 'Defeated' ||
+      meta.khaosCurrentHealth === 0;
+
+    // Calculate team totals
+    const teamTotals = {};
+    teamList.forEach(t => {
+      teamTotals[t.teamId] = 0;
+    });
+    roundNumbers.forEach(roundNum => {
+      const round = rounds[roundNum];
+      teamList.forEach(t => {
+        const entry = round[t.teamId] || {};
+        teamTotals[t.teamId] +=
+          entry.damageReported || 0;
+      });
+    });
+
+    teamList.forEach(team => {
+      roundNumbers.forEach(roundNum => {
+        const round  = rounds[roundNum] || {};
+        const entry  = round[team.teamId] || {};
+        const damage =
+          entry.damageReported !== undefined
+            ? entry.damageReported : '';
+        const perCapita =
+          entry.perCapitaDamage !== undefined
+            ? entry.perCapitaDamage.toFixed(2) : '';
+        const targeted =
+          entry.wasTargeted ? 'Yes' : 'No';
+
+        rows.push([
+          csvEscape(meta.sessionName || ''),
+          csvEscape(meta.date || ''),
+          meta.difficulty || '',
+          meta.totalPlayers || '',
+          meta.khaosMaxHealth || '',
+          meta.khaosCurrentHealth || '',
+          defeated ? 'Defeated' : 'Survived',
+          roundNumbers.length,
+          team.teamNumber,
+          csvEscape(team.teamName || ''),
+          team.playerCount || '',
+          teamTotals[team.teamId] || 0,
+          roundNum,
+          damage,
+          perCapita,
+          targeted
+        ].join(','));
+      });
+    });
+  });
+
+  const csvContent = rows.join('\n');
+  const blob = new Blob([csvContent],
+    { type: 'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.setAttribute('href', url);
+  link.setAttribute('download', filename);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+function csvEscape(str) {
+  if (!str) return '';
+  const s = String(str);
+  if (s.includes(',') || s.includes('"') ||
+      s.includes('\n')) {
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+  return s;
 }
 
 function switchTab(tabName) {
