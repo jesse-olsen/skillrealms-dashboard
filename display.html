@@ -637,7 +637,9 @@
           if (snapshot.exists()) {
             snapshot.forEach(child => {
               const t = child.val();
-              _teamNames[t.teamId] = t.teamName;
+              if (t && t.teamId && t.teamName) {
+                _teamNames[t.teamId] = t.teamName;
+              }
             });
           }
 
