@@ -272,11 +272,28 @@
 
           <!-- Session info bar -->
           <div class="card mb-2">
-            <div class="info-grid">
+            <div class="battle-info-grid">
               <div>
                 <span class="label">Session</span>
                 <span class="body-text"
                   id="battle-session-name">—</span>
+              </div>
+              <div class="battle-health-cell">
+                <span class="label">Khaos Health</span>
+                <div class="flex align-center gap-1">
+                  <span class="stat-value"
+                    id="battle-khaos-health-large">—</span>
+                  <input type="number"
+                    id="input-health-adjustment"
+                    placeholder="Adjust"
+                    style="max-width: 100px;" />
+                  <button class="btn-warning btn-small"
+                    id="btn-apply-health">
+                    Apply
+                  </button>
+                </div>
+                <p class="body-text muted mt-1"
+                  id="battle-health-status"></p>
               </div>
               <div>
                 <span class="label">Current Round</span>
@@ -289,30 +306,6 @@
                   id="battle-visual-stage">—</span>
               </div>
             </div>
-          </div>
-
-          <!-- Khaos Health display and adjustment -->
-          <div class="card mb-2">
-            <h3>Khaos Health</h3>
-            <div class="khaos-health-display mb-2">
-              <div>
-                <span class="label">Current / Maximum</span>
-                <span class="stat-value"
-                  id="battle-khaos-health-large">—</span>
-              </div>
-            </div>
-            <div class="flex align-center gap-1">
-              <input type="number"
-                id="input-health-adjustment"
-                placeholder="Adjust (e.g. 20 or -20)"
-                style="max-width: 200px;" />
-              <button class="btn-warning btn-small"
-                id="btn-apply-health">
-                Apply
-              </button>
-            </div>
-            <p class="body-text muted mt-1"
-              id="battle-health-status"></p>
           </div>
 
           <!-- Phase navigation -->
