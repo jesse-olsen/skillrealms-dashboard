@@ -1304,8 +1304,6 @@ function loadBattleTab(meta) {
   updateBattleDisplay(meta);
 
   // Wire up buttons
-  document.getElementById('btn-advance-round')
-    .onclick = advanceRound;
   document.getElementById('btn-apply-health')
     .onclick = applyHealthAdjustment;
   document.getElementById('btn-calculate-targets')
