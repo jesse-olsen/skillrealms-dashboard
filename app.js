@@ -101,6 +101,38 @@ function createSession() {
     return;
   }
 
+  // Check for duplicate session names (case-insensitive)
+  const { _db: db, _ref: ref, _get: get } = window;
+
+  get(ref(db, 'skillrealms/sessions'))
+    .then(snapshot => {
+      if (snapshot.exists()) {
+        let duplicate = false;
+        snapshot.forEach(child => {
+          const meta = child.val().meta;
+          if (meta && meta.sessionName &&
+              meta.sessionName.trim().toLowerCase() ===
+                name.trim().toLowerCase()) {
+            duplicate = true;
+          }
+        });
+        if (duplicate) {
+          alert(
+            'A session with this name already exists. ' +
+            'Please choose a different name.'
+          );
+          return;
+        }
+      }
+      proceedCreateSession(name, date);
+    })
+    .catch(err =>
+      alert('Error checking session name: ' + err.message)
+    );
+}
+
+function proceedCreateSession(name, date) {
+
   const sessionId   = generateId();
   const sessionData = {
     sessionId,
@@ -127,9 +159,9 @@ function createSession() {
       showKhaosHealth: false,
       showRoundDamage: false,
       goalsOrder:      [
-        'Have fun, and ensure others can also have fun',
-        'Defeat Khaos',
-        'Ensure everyone ends the game conscious'
+        'Have fun, and ensure others can also have fun.',
+        'Defeat Khaos.',
+        'Ensure everyone ends the game conscious.'
       ],
       customGoals:     []
     },
@@ -138,9 +170,9 @@ function createSession() {
       showKhaosHealth: false,
       showRoundDamage: false,
       goalsOrder:      [
-        'Have fun, and ensure others can also have fun',
-        'Defeat Khaos',
-        'Ensure everyone ends the game conscious'
+        'Have fun, and ensure others can also have fun.',
+        'Defeat Khaos.',
+        'Ensure everyone ends the game conscious.'
       ],
       customGoals:     [],
       shootTargets:    [],
