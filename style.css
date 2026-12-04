@@ -754,6 +754,39 @@ input:disabled {
   margin-bottom: 0;
 }
 
+/* --- Round Summary Table --- */
+.round-summary-wrap {
+  overflow-x: auto;
+}
+
+.round-summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.round-summary-table th {
+  font-family: 'Share Tech Mono', monospace;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  color: var(--pink);
+  letter-spacing: 0.05em;
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--purple);
+}
+
+.round-summary-table td {
+  padding: 0.4rem 0.6rem;
+  color: var(--off-white);
+  border-bottom: 1px solid rgba(131, 109, 177, 0.2);
+  font-family: 'Inter', sans-serif;
+}
+
+.round-summary-table tr:last-child td {
+  border-bottom: none;
+}
+
 /* --- Utility --- */
 .mt-1 { margin-top: 0.5rem; }
 .mt-2 { margin-top: 1rem; }

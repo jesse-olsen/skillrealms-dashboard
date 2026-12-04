@@ -1392,18 +1392,24 @@ function loadBattleTab(meta) {
 }
 
 function updateBattleDisplay(meta) {
-  document.getElementById('battle-round-display').textContent =
+  document.getElementById('battle-round-display')
+    .textContent =
     `${meta.currentRound} of ${meta.maxRounds}`;
 
-  document.getElementById('battle-khaos-health').textContent =
+  document.getElementById('battle-khaos-health')
+    .textContent =
+    `${meta.khaosCurrentHealth} / ${meta.khaosMaxHealth}`;
+
+  const largel =
+    document.getElementById('battle-khaos-health-large');
+  if (largel) largel.textContent =
     `${meta.khaosCurrentHealth} / ${meta.khaosMaxHealth}`;
 
   const stageEl =
     document.getElementById('battle-visual-stage');
-  const stage   = meta.khaosVisualStage || 'Healthy';
+  const stage = meta.khaosVisualStage || 'Healthy';
   stageEl.textContent = stage;
 
-  // Remove all stage classes then apply current one
   const stageClasses = [
     'stage-healthy', 'stage-scratched', 'stage-wounded',
     'stage-serious', 'stage-critical', 'stage-defeated'
@@ -1411,18 +1417,101 @@ function updateBattleDisplay(meta) {
   stageEl.classList.remove(...stageClasses);
   stageEl.classList.add(`stage-${stage.toLowerCase()}`);
 
+  updateAdvanceRoundButton(meta);
+  updateRoundSummaryTable(meta);
+}
+
+function updateRoundSummaryTable(meta) {
+  const tbody =
+    document.getElementById('round-summary-body');
+  if (!tbody) return;
+
+  const { _db: db, _ref: ref, _get: get } = window;
+  const sessionId = window._activeSessionId;
+
+  get(ref(db,
+    `skillrealms/sessions/${sessionId}/rounds`))
+    .then(snapshot => {
+      if (!snapshot.exists()) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="3" class="muted">
+              No rounds completed yet.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      const rows = [];
+      snapshot.forEach(roundSnap => {
+        const roundNum = roundSnap.key;
+        let totalDamage = 0;
+        let healthEnd   = null;
+        let targeted    = [];
+
+        roundSnap.forEach(teamSnap => {
+          const entry = teamSnap.val();
+          if (entry.hasReported) {
+            totalDamage += entry.damageReported || 0;
+          }
+          if (entry.khaosHealthEnd !== null &&
+              entry.khaosHealthEnd !== undefined) {
+            healthEnd = entry.khaosHealthEnd;
+          }
+          if (entry.wasTargeted) {
+            const team = _teams.find(
+              t => t.teamId === teamSnap.key
+            );
+            if (team) targeted.push(team.teamName);
+          }
+        });
+
+        if (healthEnd !== null) {
+          rows.push({
+            round:    roundNum,
+            damage:   totalDamage,
+            targeted: targeted.length > 0
+                        ? targeted.join(', ')
+                        : 'None'
+          });
+        }
+      });
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="3" class="muted">
+              No rounds completed yet.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.round}</td>
+          <td>${r.damage}</td>
+          <td>${escapeHtml(r.targeted)}</td>
+        </tr>
+      `).join('');
+    })
+    .catch(err =>
+      console.warn(
+        'Error loading round summary:', err.message
+      )
+    );
 }
 
 function updateAdvanceRoundButton(meta) {
-  const nextBtn  =
+  const nextBtn =
     document.getElementById('btn-phase-next');
-  const backBtn  =
+  const backBtn =
     document.getElementById('btn-phase-back');
-  const status   =
+  const status  =
     document.getElementById('battle-round-status');
-  const current  =
+  const current =
     document.getElementById('phase-nav-current');
-  const nameLbl  =
+  const nameLbl =
     document.getElementById('phase-nav-name');
 
   if (!nextBtn) return;
@@ -1453,9 +1542,10 @@ function updateAdvanceRoundButton(meta) {
 
   // Back button
   if (backBtn) {
-    backBtn.disabled = phase === 'Phase1';
-    backBtn.style.opacity =
-      phase === 'Phase1' ? '0.5' : '1';
+    const backDisabled =
+      phase === 'Phase1' && !_targetsSentThisPhase;
+    backBtn.disabled      = backDisabled;
+    backBtn.style.opacity = backDisabled ? '0.5' : '1';
   }
 
   // Next button
@@ -1484,6 +1574,15 @@ function updateAdvanceRoundButton(meta) {
   }
 
   if (phase === 'Phase3') {
+    // If targets already sent, show Next Round button
+    if (_targetsSentThisPhase) {
+      nextBtn.disabled      = false;
+      nextBtn.style.opacity = '1';
+      nextBtn.textContent   = 'Next Round';
+      if (status) status.textContent = '';
+      return;
+    }
+
     if (isLastRound) {
       nextBtn.disabled      = true;
       nextBtn.style.opacity = '0.5';
@@ -1496,17 +1595,25 @@ function updateAdvanceRoundButton(meta) {
     if (!_damageSubmitted) {
       nextBtn.disabled      = true;
       nextBtn.style.opacity = '0.5';
-      nextBtn.textContent   = 'Advance Round';
+      nextBtn.textContent   = 'Send Attacks to Display';
       if (status) status.textContent =
         'Submit damage on the Damage Entry tab first.';
       return;
     }
 
+    if (_currentTargets.length === 0) {
+      nextBtn.disabled      = true;
+      nextBtn.style.opacity = '0.5';
+      nextBtn.textContent   = 'Send Attacks to Display';
+      if (status) status.textContent =
+        'Calculate targets first.';
+      return;
+    }
+
     nextBtn.disabled      = false;
     nextBtn.style.opacity = '1';
-    nextBtn.textContent   = 'Advance Round';
-    if (status) status.textContent =
-      'Ready to advance to the next round.';
+    nextBtn.textContent   = 'Send Attacks to Display';
+    if (status) status.textContent = '';
   }
 }
 
@@ -1570,6 +1677,7 @@ function advanceRound() {
 
         // Reset targets for new round
         _currentTargets = [];
+        _targetsSentThisPhase = false;
 
         // Hide targeting results
         document.getElementById('targeting-results')
@@ -1577,6 +1685,10 @@ function advanceRound() {
         document.getElementById('targeting-status')
           .textContent =
           'Submit damage first to calculate targets.';
+
+        const sentNote =
+          document.getElementById('targets-sent-note');
+        if (sentNote) sentNote.style.display = 'none';
 
         document.getElementById('battle-round-status')
           .textContent = '';
@@ -1682,6 +1794,9 @@ function applyHealthAdjustment() {
     );
 }
 
+// Tracks whether targets have been sent in Phase 3
+let _targetsSentThisPhase = false;
+
 function navigatePhase(direction) {
   const { _db: db, _ref: ref, _get: get, _update: update } =
     window;
@@ -1694,6 +1809,19 @@ function navigatePhase(direction) {
       const phase = meta.currentPhase || 'Phase1';
 
       if (direction === 'back') {
+        // If in Phase 3 and targets were sent,
+        // clear them from display on going back
+        if (phase === 'Phase3' && _targetsSentThisPhase) {
+          _targetsSentThisPhase = false;
+          update(
+            ref(db,
+              `skillrealms/sessions/${sessionId}/published`),
+            { shootTargets: [] }
+          );
+          updatePhaseNextButton(meta, false);
+          return;
+        }
+
         const prevPhase = phase === 'Phase3'
           ? 'Phase2'
           : 'Phase1';
@@ -1705,6 +1833,8 @@ function navigatePhase(direction) {
             currentPhase: prevPhase,
             lastUpdated:  Date.now()
           }
+        ).then(() =>
+          publishPhase(prevPhase)
         );
       }
 
@@ -1717,7 +1847,7 @@ function navigatePhase(direction) {
               currentPhase: 'Phase2',
               lastUpdated:  Date.now()
             }
-          );
+          ).then(() => publishPhase('Phase2'));
         }
 
         if (phase === 'Phase2') {
@@ -1728,18 +1858,66 @@ function navigatePhase(direction) {
               currentPhase: 'Phase3',
               lastUpdated:  Date.now()
             }
-          );
+          ).then(() => publishPhase('Phase3'));
         }
 
         if (phase === 'Phase3') {
-          // Advance round
-          advanceRound();
+          if (!_targetsSentThisPhase) {
+            // First press — send targets to display
+            sendTargetsToDisplay();
+            _targetsSentThisPhase = true;
+            updatePhaseNextButton(meta, true);
+          } else {
+            // Second press — advance round
+            advanceRound();
+          }
         }
       }
     })
     .catch(err =>
       alert('Error changing phase: ' + err.message)
     );
+}
+
+function publishPhase(phase) {
+  if (!window._activeSessionId) return Promise.resolve();
+
+  const { _db: db, _ref: ref, _update: update } = window;
+  const sessionId = window._activeSessionId;
+
+  return update(
+    ref(db,
+      `skillrealms/sessions/${sessionId}/published`),
+    {
+      phase,
+      lastUpdated: Date.now()
+    }
+  );
+}
+
+function updatePhaseNextButton(meta, targetsSent) {
+  const nextBtn =
+    document.getElementById('btn-phase-next');
+  const sentNote =
+    document.getElementById('targets-sent-note');
+  const status =
+    document.getElementById('battle-round-status');
+
+  if (!nextBtn) return;
+
+  if (targetsSent) {
+    nextBtn.textContent   = 'Next Round';
+    nextBtn.disabled      = false;
+    nextBtn.style.opacity = '1';
+    if (sentNote) sentNote.style.display = 'block';
+    if (status)   status.textContent     = '';
+  } else {
+    // Back to send state
+    nextBtn.textContent = 'Send Attacks to Display';
+    if (sentNote) sentNote.style.display = 'none';
+    // Re-evaluate disabled state
+    updateAdvanceRoundButton(meta);
+  }
 }
 
 // ============================================================
@@ -1989,7 +2167,6 @@ function sendTargetsToDisplay() {
 
   const targetIds = _currentTargets.map(t => t.teamId);
 
-  // Move current published targets to lastRoundTargets
   get(ref(db,
     `skillrealms/sessions/${sessionId}/published`))
     .then(snapshot => {
@@ -2005,6 +2182,22 @@ function sendTargetsToDisplay() {
           lastRoundTargets: previous
         }
       );
+    })
+    .then(() => {
+      return get(ref(db,
+        `skillrealms/sessions/${sessionId}/meta`))
+        .then(metaSnap => {
+          if (!metaSnap.exists()) return;
+          const meta = metaSnap.val();
+          const roundUpdates = {};
+          targetIds.forEach(teamId => {
+            roundUpdates[
+              `skillrealms/sessions/${sessionId}/rounds/` +
+              `${meta.currentRound}/${teamId}/wasTargeted`
+            ] = true;
+          });
+          return update(ref(db, '/'), roundUpdates);
+        });
     })
     .then(() => {
       document.getElementById('targeting-status')

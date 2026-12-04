@@ -270,7 +270,7 @@
 
         <div id="battle-form" class="hidden">
 
-          <!-- Round and Health status bar -->
+          <!-- Session info bar -->
           <div class="card mb-2">
             <div class="info-grid">
               <div>
@@ -327,27 +327,6 @@
               id="battle-round-status"></p>
           </div>
 
-          <!-- Manual Health adjustment -->
-          <div class="card mb-2">
-            <h3>Manual Health Adjustment</h3>
-            <p class="body-text muted mb-2">
-              Enter a positive number to add Health,
-              or a negative number to deduct Health.
-            </p>
-            <div class="flex align-center gap-1">
-              <input type="number"
-                id="input-health-adjustment"
-                placeholder="e.g. 20 or -20"
-                style="max-width: 160px;" />
-              <button class="btn-warning btn-small"
-                id="btn-apply-health">
-                Apply
-              </button>
-            </div>
-            <p class="body-text muted mt-1"
-              id="battle-health-status"></p>
-          </div>
-
           <!-- Shoot targeting -->
           <div class="card mb-2">
             <div class="panel-header">
@@ -369,15 +348,74 @@
                   id="btn-reroll-targets">
                   Reroll Random Selection
                 </button>
-                <button class="btn-secondary btn-small"
-                  id="btn-send-targets">
-                  Send to Room Display
-                </button>
+              </div>
+              <p class="body-text muted mt-1"
+                id="targets-sent-note"
+                style="display:none;">
+                Targets sent to display. Press Back to
+                make changes before advancing the round.
+              </p>
+            </div>
+          </div>
+
+          <!-- Round summary table -->
+          <div class="card mb-2">
+            <h3>Round Summary</h3>
+            <div class="round-summary-wrap">
+              <table class="round-summary-table">
+                <thead>
+                  <tr>
+                    <th>Round</th>
+                    <th>Total Damage</th>
+                    <th>Teams Targeted</th>
+                  </tr>
+                </thead>
+                <tbody id="round-summary-body">
+                  <tr>
+                    <td colspan="3" class="muted">
+                      No rounds completed yet.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Khaos Health display -->
+          <div class="card mb-2">
+            <h3>Khaos Health</h3>
+            <div class="khaos-health-display">
+              <div>
+                <span class="label">Current / Maximum</span>
+                <span class="stat-value"
+                  id="battle-khaos-health-large">—</span>
               </div>
             </div>
           </div>
 
+          <!-- Manual Health adjustment -->
+          <div class="card mb-2">
+            <h3>Manual Health Adjustment</h3>
+            <p class="body-text muted mb-2">
+              Enter a positive number to add Health,
+              or a negative number to deduct Health.
+            </p>
+            <div class="flex align-center gap-1">
+              <input type="number"
+                id="input-health-adjustment"
+                placeholder="e.g. 20 or -20"
+                style="max-width: 160px;" />
+              <button class="btn-warning btn-small"
+                id="btn-apply-health">
+                Apply
+              </button>
+            </div>
+            <p class="body-text muted mt-1"
+              id="battle-health-status"></p>
+          </div>
+
         </div>
+
       </section>
 
       <!-- DISPLAY TAB -->

@@ -90,7 +90,7 @@
     .goals-area {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
       flex: 1;
     }
 
@@ -101,15 +101,6 @@
       letter-spacing: 0.1em;
       color: var(--pink);
       margin-bottom: 4px;
-    }
-
-    .goal-item {
-      font-family: 'Inter', sans-serif;
-      font-size: 22px;
-      color: var(--off-white);
-      line-height: 1.4;
-      padding-left: 20px;
-      border-left: 3px solid var(--teal);
     }
 
     /* --- Round and Phase --- */
@@ -193,15 +184,32 @@
     }
 
     /* --- Khaos Image --- */
+    .khaos-image-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
     .khaos-image-area {
-      width: 400px;
-      height: 400px;
+      width: 600px;
+      height: 600px;
       border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
     }
+
+    .khaos-image-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--pink);
+      text-align: center;
+    }
+
 
     .khaos-stage-label {
       font-family: 'Share Tech Mono', monospace;
@@ -297,7 +305,7 @@
       margin-top: 8px;
     }
 
-    .last-target-name {
+     .last-target-name {
       font-family: 'Share Tech Mono', monospace;
       font-size: 16px;
       color: var(--purple);
@@ -305,7 +313,7 @@
 
     /* --- Phase Blocks --- */
     .phase-block {
-      margin-bottom: 32px;
+      margin-bottom: 24px;
     }
 
     .phase-block:last-child {
@@ -314,20 +322,46 @@
 
     /* --- Inline Targets --- */
     .targets-inline {
-      margin-top: 16px;
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
     }
 
     .target-name-inline {
       font-family: 'Fraunces', serif;
       font-weight: 700;
-      font-size: 36px;
+      font-size: 32px;
       color: var(--peach);
       line-height: 1.2;
+      background: rgba(247, 154, 111, 0.15);
+      border: 2px solid var(--peach);
+      border-radius: 6px;
+      padding: 4px 16px;
     }
 
     .target-name-inline.muted {
-      font-size: 24px;
+      font-size: 20px;
       opacity: 0.5;
+      background: none;
+      border-color: transparent;
+    }
+
+    /* --- Goals --- */
+    .goal-item {
+      font-family: 'Inter', sans-serif;
+      font-size: 20px;
+      color: var(--off-white);
+      line-height: 1.4;
+      padding: 10px 16px;
+      border-left: 3px solid var(--teal);
+      background: rgba(255,255,255,0.04);
+      border-radius: 0 4px 4px 0;
+      margin-bottom: 10px;
+    }
+
+    .goal-item:last-child {
+      margin-bottom: 0;
     }
 
     .hidden { display: none; }
@@ -340,10 +374,9 @@
     <!-- Left Panel -->
     <div class="left-panel">
 
-      <div class="logo-area">
-        <div class="logo-title">SkillRealms</div>
-        <div class="logo-subtitle">Khaos, the Multiversal Mecha-Dragon</div>
-      </div>
+    <div class="logo-area">
+      <div class="logo-title">SkillRealms</div>
+    </div>
 
       <div class="goals-area">
         <div class="goals-heading">Your Goals</div>
@@ -355,9 +388,8 @@
       <div class="round-area">
         <div class="round-label">Round</div>
         <div class="round-value" id="display-round">—</div>
-        <div class="phase-label" id="display-phase-label">
-          —
-        </div>
+        <div class="phase-label"
+          id="display-phase-label">—</div>
       </div>
 
     </div>
@@ -371,10 +403,15 @@
           id="phase-instruction-area">
         </div>
 
-        <div class="khaos-image-area"
-          id="khaos-image-area">
-          <span class="khaos-stage-label"
-            id="khaos-stage-label">Healthy</span>
+        <div class="khaos-image-wrap">
+          <div class="khaos-image-area"
+            id="khaos-image-area">
+            <span class="khaos-stage-label"
+              id="khaos-stage-label">Healthy</span>
+          </div>
+          <div class="khaos-image-label">
+            Khaos, the Multiversal Mecha-Dragon
+          </div>
         </div>
 
       </div>
