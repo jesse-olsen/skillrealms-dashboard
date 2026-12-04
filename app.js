@@ -2213,14 +2213,24 @@ function updatePreview() {
     document.getElementById('display-preview-frame');
   if (!frame) return;
   const sessionId = window._activeSessionId;
-  if (!sessionId) {
-    frame.src = '';
-    return;
-  }
-  frame.src =
-    `display.html?mode=preview&session=${sessionId}`;
-}
+  if (!sessionId) return;
 
+  const targetSrc =
+    `display.html?mode=preview&session=${sessionId}`;
+
+  // Only set src if it is not already correct
+  // This prevents unnecessary reloads
+  if (!frame.src.includes('display.html')) {
+    frame.src = targetSrc;
+  } else {
+    // Already loaded — just reload the iframe contents
+    try {
+      frame.contentWindow.location.reload();
+    } catch(e) {
+      frame.src = targetSrc;
+    }
+  }
+}
 
 function publishDisplay() {
   if (!window._activeSessionId) return;
