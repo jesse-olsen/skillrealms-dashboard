@@ -30,30 +30,348 @@
     </nav>
 
     <main class="tab-content">
+
+      <!-- SESSIONS TAB -->
       <section id="tab-sessions" class="tab-panel active">
-        <h2>Sessions</h2>
-        <p class="body-text">Session management will appear here.</p>
+        <div class="panel-header">
+          <h2>Sessions</h2>
+          <button class="btn-primary" id="btn-new-session">
+            + New Session
+          </button>
+        </div>
+
+        <div id="new-session-form" class="card hidden">
+          <h3>Create New Session</h3>
+          <div class="form-row">
+            <label class="label" for="input-session-name">
+              Session Name
+            </label>
+            <input type="text" id="input-session-name"
+              placeholder="e.g. MBA Cohort A — Week 3" />
+          </div>
+          <div class="form-row">
+            <label class="label" for="input-session-date">Date</label>
+            <input type="text" id="input-session-date" />
+          </div>
+          <div class="form-actions">
+            <button class="btn-primary" id="btn-create-session">
+              Create Session
+            </button>
+            <button class="btn-secondary" id="btn-cancel-new-session">
+              Cancel
+            </button>
+          </div>
+        </div>
+
+        <div id="sessions-list" class="mt-2">
+          <p class="body-text muted" id="sessions-empty-msg">
+            No saved sessions yet. Create a new session to get started.
+          </p>
+        </div>
       </section>
 
+      <!-- SETUP TAB -->
       <section id="tab-setup" class="tab-panel">
-        <h2>Setup</h2>
-        <p class="body-text">Session setup will appear here.</p>
+        <div class="panel-header">
+          <h2>Setup</h2>
+        </div>
+
+        <div id="setup-no-session" class="alert">
+          No session selected. Go to the Sessions tab to create or
+          resume a session.
+        </div>
+
+        <div id="setup-form" class="hidden">
+
+          <div class="card mb-2">
+            <div class="info-grid">
+              <div>
+                <span class="label">Session Name</span>
+                <span class="body-text" id="setup-session-name">—</span>
+              </div>
+              <div>
+                <span class="label">Date</span>
+                <span class="body-text" id="setup-session-date">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-2">
+            <h3>Difficulty</h3>
+            <div class="form-row">
+              <label class="label" for="input-difficulty">
+                Difficulty (1–20, default 10)
+              </label>
+              <input type="number" id="input-difficulty"
+                min="1" max="20" value="10"
+                style="max-width: 120px;" />
+            </div>
+            <div class="form-row">
+              <label class="label" for="input-max-rounds">
+                Maximum Rounds (default 8)
+              </label>
+              <div class="flex align-center gap-1">
+                <input type="number" id="input-max-rounds"
+                  min="1" max="50" value="8"
+                  style="max-width: 120px;" />
+                <button class="btn-secondary btn-small"
+                  id="btn-save-max-rounds">
+                  Save
+                </button>
+              </div>
+            </div>
+            <p class="body-text muted mt-1" id="setup-locked-note"
+              style="display:none;">
+              Difficulty is locked once the session has started.
+            </p>
+          </div>
+
+          <div class="card mb-2">
+            <div class="panel-header">
+              <h3>Teams</h3>
+              <button class="btn-secondary btn-small"
+                id="btn-add-team">+ Add Team</button>
+            </div>
+            <div id="teams-container"></div>
+            <div class="totals-row mt-2">
+              <span class="label">Total Players</span>
+              <span class="body-text" id="total-players-display">0</span>
+            </div>
+          </div>
+
+          <div class="card mb-2">
+            <h3>Khaos</h3>
+            <div class="khaos-health-display">
+              <div>
+                <span class="label">Maximum Health</span>
+                <span class="stat-value" id="khaos-max-display">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-2">
+            <h3>Defense Roll Reference</h3>
+            <p class="body-text muted mb-2">
+              At the current Difficulty setting. Players roll d20 —
+              rolling high is good.
+            </p>
+            <div id="defense-tables"></div>
+          </div>
+
+          <div id="start-session-area">
+            <button class="btn-primary" id="btn-start-session">
+              Start Session
+            </button>
+            <p class="body-text muted mt-1">
+              This will lock Difficulty and begin Round 1.
+              Teams can still be added or removed after starting.
+            </p>
+          </div>
+
+          <div id="session-active-notice" class="alert hidden">
+            Session is active. Difficulty is locked.
+            You can still add or remove teams using the button above.
+          </div>
+
+        </div>
       </section>
 
+      <!-- DAMAGE ENTRY TAB -->
       <section id="tab-damage" class="tab-panel">
-        <h2>Damage Entry</h2>
-        <p class="body-text">Damage entry will appear here.</p>
+        <div class="panel-header">
+          <h2>Damage Entry</h2>
+        </div>
+
+        <div id="damage-no-session" class="alert">
+          No active session. Go to the Sessions tab to create or
+          resume a session.
+        </div>
+
+        <div id="damage-form" class="hidden">
+
+          <!-- Round indicator -->
+          <div class="card mb-2">
+            <div class="info-grid">
+              <div>
+                <span class="label">Session</span>
+                <span class="body-text"
+                  id="damage-session-name">—</span>
+              </div>
+              <div>
+                <span class="label">Current Round</span>
+                <span class="stat-value"
+                  id="damage-round-display">—</span>
+              </div>
+              <div>
+                <span class="label">Khaos Health</span>
+                <span class="stat-value"
+                  id="damage-khaos-health">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Damage input table -->
+          <div class="card mb-2">
+            <div class="panel-header">
+              <h3>Team Damage This Round</h3>
+              <button class="btn-secondary btn-small"
+                id="btn-clear-damage">Clear All</button>
+            </div>
+
+            <div class="damage-table-header">
+              <span class="label">#</span>
+              <span class="label">Team</span>
+              <span class="label">Players</span>
+              <span class="label">Damage</span>
+              <span class="label">Per Capita</span>
+              <span class="label">Reported</span>
+            </div>
+
+            <div id="damage-rows-container">
+              <!-- Injected by JS -->
+            </div>
+
+            <div class="totals-row mt-2">
+              <span class="label">Total Damage This Round</span>
+              <span class="stat-value"
+                id="damage-round-total">0</span>
+            </div>
+          </div>
+
+          <!-- Submit round damage -->
+          <div class="card mb-2">
+            <p class="body-text muted mb-2">
+              All teams must report damage before Shoot targets
+              can be calculated. Zero is a valid entry.
+            </p>
+            <button class="btn-primary" id="btn-submit-damage">
+              Submit Round Damage
+            </button>
+            <button class="btn-warning mt-1"
+              id="btn-undo-submission"
+              onclick="undoSubmission()"
+              style="display:none;">
+              Undo Submission
+            </button>
+            <p class="body-text muted mt-1" id="damage-submit-status">
+            </p>
+          </div>
+
+        </div>
       </section>
 
+      <!-- MANAGE BATTLE TAB -->
       <section id="tab-battle" class="tab-panel">
-        <h2>Manage Battle</h2>
-        <p class="body-text">Battle management will appear here.</p>
+
+        <div id="battle-no-session" class="alert">
+          No active session. Go to the Sessions tab to create or
+          resume a session.
+        </div>
+
+        <div id="battle-form" class="hidden">
+
+          <!-- Round and Health status bar -->
+          <div class="card mb-2">
+            <div class="info-grid">
+              <div>
+                <span class="label">Session</span>
+                <span class="body-text"
+                  id="battle-session-name">—</span>
+              </div>
+              <div>
+                <span class="label">Current Round</span>
+                <span class="stat-value"
+                  id="battle-round-display">—</span>
+              </div>
+              <div>
+                <span class="label">Khaos Health</span>
+                <span class="stat-value"
+                  id="battle-khaos-health">—</span>
+              </div>
+              <div>
+                <span class="label">Visual Stage</span>
+                <span class="stat-value stage-label"
+                  id="battle-visual-stage">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Round advancement -->
+          <div class="card mb-2">
+            <div class="panel-header">
+              <h3>Round</h3>
+            </div>
+            <p class="body-text muted mb-2">
+              Damage must be submitted before advancing
+              to the next round.
+            </p>
+            <button class="btn-primary"
+              id="btn-advance-round">
+              Advance to Next Round
+            </button>
+            <p class="body-text muted mt-1"
+              id="battle-round-status"></p>
+          </div>
+
+          <!-- Manual Health adjustment -->
+          <div class="card mb-2">
+            <h3>Manual Health Adjustment</h3>
+            <p class="body-text muted mb-2">
+              Enter a positive number to add Health,
+              or a negative number to deduct Health.
+            </p>
+            <div class="flex align-center gap-1">
+              <input type="number"
+                id="input-health-adjustment"
+                placeholder="e.g. 20 or -20"
+                style="max-width: 160px;" />
+              <button class="btn-warning btn-small"
+                id="btn-apply-health">
+                Apply
+              </button>
+            </div>
+            <p class="body-text muted mt-1"
+              id="battle-health-status"></p>
+          </div>
+
+          <!-- Shoot targeting -->
+          <div class="card mb-2">
+            <div class="panel-header">
+              <h3>Shoot Targets</h3>
+              <button class="btn-secondary btn-small"
+                id="btn-calculate-targets">
+                Calculate Targets
+              </button>
+            </div>
+            <p class="body-text muted mb-2"
+              id="targeting-status">
+              Submit damage first to calculate targets.
+            </p>
+            <div id="targeting-results" class="hidden">
+              <div id="targeted-teams-list" class="mb-2">
+              </div>
+              <div class="flex gap-1 flex-wrap">
+                <button class="btn-secondary btn-small"
+                  id="btn-reroll-targets">
+                  Reroll Random Selection
+                </button>
+                <button class="btn-secondary btn-small"
+                  id="btn-send-targets">
+                  Send to Room Display
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
       </section>
 
+      <!-- DISPLAY TAB -->
       <section id="tab-display" class="tab-panel">
         <h2>Display</h2>
         <p class="body-text">Room display controls will appear here.</p>
       </section>
+
     </main>
 
     <div id="firebase-status" class="status-bar">
@@ -63,8 +381,10 @@
 
   <!-- Firebase SDK -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getDatabase, ref, set }
+    import { initializeApp }
+      from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, set, get, remove,
+             onValue, push, update }
       from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
     const firebaseConfig = {
@@ -78,23 +398,32 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
+    const db  = getDatabase(app);
 
-    // Connection test
     const testRef = ref(db, "skillrealms/connectionTest");
     set(testRef, { status: "connected", timestamp: Date.now() })
       .then(() => {
         document.getElementById("firebase-status").textContent =
           "Firebase connected successfully.";
-        document.getElementById("firebase-status").classList.add("status-ok");
+        document.getElementById("firebase-status")
+          .classList.add("status-ok");
       })
       .catch((error) => {
         document.getElementById("firebase-status").textContent =
           "Firebase connection failed: " + error.message;
-        document.getElementById("firebase-status").classList.add("status-error");
+        document.getElementById("firebase-status")
+          .classList.add("status-error");
       });
 
-    window._db = db;
+    window._db      = db;
+    window._ref     = ref;
+    window._set     = set;
+    window._get     = get;
+    window._remove  = remove;
+    window._onValue = onValue;
+    window._push    = push;
+    window._update  = update;
+
   </script>
 
   <!-- App Logic -->

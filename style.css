@@ -2,7 +2,6 @@
    SKILLREALMS GM DASHBOARD — BRAND STYLESHEET
    ============================================================ */
 
-/* --- Colour Variables --- */
 :root {
   --navy:        #193059;
   --deep-purple: #442E89;
@@ -18,16 +17,13 @@
   --white:       #FFFFFF;
 }
 
-/* --- Reset and Base --- */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-html, body {
-  height: 100%;
-}
+html, body { height: 100%; }
 
 body {
   background-color: var(--navy);
@@ -37,7 +33,6 @@ body {
   line-height: 1.5;
 }
 
-/* --- Typography --- */
 h1, h2, h3 {
   font-family: 'Fraunces', serif;
   font-weight: 700;
@@ -68,6 +63,8 @@ h3 { font-size: 1.2rem; margin-bottom: 0.75rem; }
   font-size: 1rem;
 }
 
+.muted { opacity: 0.6; }
+
 .label {
   color: var(--pink);
   font-size: 0.85rem;
@@ -75,7 +72,6 @@ h3 { font-size: 1.2rem; margin-bottom: 0.75rem; }
   margin-bottom: 0.25rem;
 }
 
-/* --- Layout --- */
 #app {
   display: flex;
   flex-direction: column;
@@ -91,7 +87,18 @@ h3 { font-size: 1.2rem; margin-bottom: 0.75rem; }
   margin-bottom: 1rem;
 }
 
-/* --- Tab Navigation --- */
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.panel-header h2,
+.panel-header h3 { margin-bottom: 0; }
+
 .tab-nav {
   display: flex;
   gap: 0.5rem;
@@ -110,23 +117,201 @@ h3 { font-size: 1.2rem; margin-bottom: 0.75rem; }
   transition: background 0.2s, color 0.2s;
 }
 
-.tab-btn:hover {
-  background: var(--teal);
-  color: var(--navy);
-}
-
+.tab-btn:hover,
 .tab-btn.active {
   background: var(--teal);
   color: var(--navy);
 }
 
-/* --- Tab Panels --- */
-.tab-panel {
-  display: none;
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--purple);
+  border-radius: 6px;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
 }
 
-.tab-panel.active {
+.card.hidden { display: none; }
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+/* --- Team Rows (Setup) --- */
+.team-row {
+  display: grid;
+  grid-template-columns: 2rem 1fr 140px auto;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.team-number {
+  font-family: 'Share Tech Mono', monospace;
+  color: var(--pink);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.totals-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--purple);
+}
+
+.totals-row .label { margin-bottom: 0; }
+
+/* --- Khaos Health Display --- */
+.khaos-health-display {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.stat-value {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 2rem;
+  color: var(--teal);
   display: block;
+}
+
+/* --- Defense Tables --- */
+.defense-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.defense-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.defense-table th {
+  font-family: 'Share Tech Mono', monospace;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  color: var(--pink);
+  letter-spacing: 0.05em;
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--purple);
+}
+
+.defense-table td {
+  padding: 0.4rem 0.6rem;
+  color: var(--off-white);
+  border-bottom: 1px solid rgba(131, 109, 177, 0.3);
+}
+
+.defense-table tr:last-child td { border-bottom: none; }
+
+/* --- Damage Entry Table --- */
+.damage-table-header {
+  display: grid;
+  grid-template-columns: 2rem 1fr 80px 120px 120px 90px;
+  gap: 0.75rem;
+  align-items: center;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--purple);
+  margin-bottom: 0.5rem;
+}
+
+.damage-row {
+  display: grid;
+  grid-template-columns: 2rem 1fr 80px 120px 120px 90px;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid rgba(131, 109, 177, 0.2);
+}
+
+.damage-row:last-child { border-bottom: none; }
+
+.damage-team-number {
+  font-family: 'Share Tech Mono', monospace;
+  color: var(--pink);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.damage-team-name {
+  font-family: 'Inter', sans-serif;
+  color: var(--white);
+  font-size: 0.95rem;
+}
+
+.damage-player-count {
+  font-family: 'Share Tech Mono', monospace;
+  color: var(--off-white);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.damage-per-capita {
+  font-family: 'Share Tech Mono', monospace;
+  color: var(--teal);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.reported-indicator {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.reported-yes { color: var(--teal); }
+.reported-no  { color: var(--purple); opacity: 0.6; }
+
+/* --- Session List Items --- */
+.session-item {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--purple);
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.session-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.session-item-name {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  color: var(--white);
+  font-size: 1.1rem;
+}
+
+.session-item-meta {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.78rem;
+  color: var(--pink);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.session-item-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 /* --- Status Bar --- */
@@ -141,13 +326,8 @@ h3 { font-size: 1.2rem; margin-bottom: 0.75rem; }
   letter-spacing: 0.05em;
 }
 
-.status-ok {
-  color: var(--teal);
-}
-
-.status-error {
-  color: var(--peach);
-}
+.status-ok    { color: var(--teal); }
+.status-error { color: var(--peach); }
 
 /* --- Buttons --- */
 .btn-primary {
@@ -164,9 +344,7 @@ h3 { font-size: 1.2rem; margin-bottom: 0.75rem; }
   transition: opacity 0.2s;
 }
 
-.btn-primary:hover {
-  opacity: 0.85;
-}
+.btn-primary:hover { opacity: 0.85; }
 
 .btn-secondary {
   background: transparent;
@@ -201,9 +379,7 @@ h3 { font-size: 1.2rem; margin-bottom: 0.75rem; }
   transition: opacity 0.2s;
 }
 
-.btn-warning:hover {
-  opacity: 0.85;
-}
+.btn-warning:hover { opacity: 0.85; }
 
 .btn-danger {
   background: transparent;
@@ -224,7 +400,14 @@ h3 { font-size: 1.2rem; margin-bottom: 0.75rem; }
   color: var(--navy);
 }
 
+.btn-small {
+  padding: 0.4rem 0.9rem;
+  font-size: 0.78rem;
+}
+
 /* --- Form Elements --- */
+.form-row { margin-bottom: 1rem; }
+
 input[type="text"],
 input[type="number"] {
   background: var(--off-white);
@@ -242,7 +425,19 @@ input[type="number"]:focus {
   outline: 3px solid var(--teal);
 }
 
-/* --- Alert / Prompt Box --- */
+input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  flex-wrap: wrap;
+}
+
+/* --- Alert --- */
 .alert {
   background: var(--deep-purple);
   border-left: 4px solid var(--peach);
@@ -253,13 +448,111 @@ input[type="number"]:focus {
   font-size: 0.95rem;
 }
 
+/* --- Stage Label --- */
+.stage-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.stage-healthy  { color: var(--teal); }
+.stage-scratched { color: var(--blue); }
+.stage-wounded  { color: var(--peach); }
+.stage-serious  { color: var(--orange); }
+.stage-critical { color: var(--magenta); }
+.stage-defeated { color: var(--pink); }
+
+/* --- Targeting Results --- */
+.target-team-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  margin-bottom: 0.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--purple);
+}
+
+.target-team-name {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  color: var(--peach);
+  font-size: 1rem;
+}
+
+.target-team-method {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--pink);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.target-team-override {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* --- Battle Teams List --- */
+.battle-team-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  margin-bottom: 0.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--purple);
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.battle-team-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.battle-team-name {
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  color: var(--white);
+  font-size: 0.95rem;
+}
+
+.battle-team-meta {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--pink);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.battle-team-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.cooperate-badge {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--teal);
+  border: 1px solid var(--teal);
+  border-radius: 4px;
+  padding: 0.2rem 0.5rem;
+}
+
 /* --- Utility --- */
 .mt-1 { margin-top: 0.5rem; }
 .mt-2 { margin-top: 1rem; }
 .mt-3 { margin-top: 1.5rem; }
 .mb-1 { margin-bottom: 0.5rem; }
 .mb-2 { margin-bottom: 1rem; }
-.gap-1 { gap: 0.5rem; }
-.flex { display: flex; }
-.flex-wrap { flex-wrap: wrap; }
-.align-center { align-items: center; }
+.hidden { display: none; }
