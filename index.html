@@ -284,11 +284,6 @@
                   id="battle-round-display">—</span>
               </div>
               <div>
-                <span class="label">Khaos Health</span>
-                <span class="stat-value"
-                  id="battle-khaos-health">—</span>
-              </div>
-              <div>
                 <span class="label">Visual Stage</span>
                 <span class="stat-value stage-label"
                   id="battle-visual-stage">—</span>
@@ -308,11 +303,11 @@
                 Back
               </button>
               <div class="phase-nav-indicator">
-                <span class="label"
+                <span class="phase-nav-current-label"
                   id="phase-nav-current">
                   Phase 1
                 </span>
-                <span class="body-text"
+                <span class="phase-nav-name-label"
                   id="phase-nav-name">
                   Plan & Wait
                 </span>
@@ -381,30 +376,21 @@
             </div>
           </div>
 
-          <!-- Khaos Health display -->
+          <!-- Khaos Health display and adjustment -->
           <div class="card mb-2">
             <h3>Khaos Health</h3>
-            <div class="khaos-health-display">
+            <div class="khaos-health-display mb-2">
               <div>
                 <span class="label">Current / Maximum</span>
                 <span class="stat-value"
                   id="battle-khaos-health-large">—</span>
               </div>
             </div>
-          </div>
-
-          <!-- Manual Health adjustment -->
-          <div class="card mb-2">
-            <h3>Manual Health Adjustment</h3>
-            <p class="body-text muted mb-2">
-              Enter a positive number to add Health,
-              or a negative number to deduct Health.
-            </p>
             <div class="flex align-center gap-1">
               <input type="number"
                 id="input-health-adjustment"
-                placeholder="e.g. 20 or -20"
-                style="max-width: 160px;" />
+                placeholder="Adjust (e.g. 20 or -20)"
+                style="max-width: 200px;" />
               <button class="btn-warning btn-small"
                 id="btn-apply-health">
                 Apply

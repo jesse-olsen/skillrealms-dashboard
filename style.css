@@ -750,8 +750,20 @@ input:disabled {
   text-align: center;
 }
 
-.phase-nav-indicator .label {
-  margin-bottom: 0;
+.phase-nav-current-label {
+  font-family: 'Share Tech Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--pink);
+  font-size: 0.85rem;
+}
+
+.phase-nav-name-label {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 1.8rem;
+  color: var(--white);
+  line-height: 1.1;
 }
 
 /* --- Round Summary Table --- */
