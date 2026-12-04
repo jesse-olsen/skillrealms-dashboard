@@ -44,14 +44,13 @@
       color: var(--off-white);
     }
 
-    /* --- Layout --- */
+    /* --- Root Layout --- */
     .display-root {
       width: 100vw;
       height: 100vh;
       display: grid;
-      grid-template-columns: 380px 1fr;
+      grid-template-columns: 28vw 1fr;
       grid-template-rows: 1fr;
-      position: relative;
       overflow: hidden;
     }
 
@@ -61,61 +60,67 @@
       border-right: 2px solid rgba(131, 109, 177, 0.4);
       display: flex;
       flex-direction: column;
-      padding: 40px 32px;
-      gap: 32px;
+      padding: 3vh 2.5vw;
+      gap: 2vh;
       overflow: hidden;
-      min-width: 0;
     }
 
     .logo-area {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      flex-shrink: 0;
     }
 
     .logo-title {
       font-family: 'Fraunces', serif;
       font-weight: 700;
-      font-size: 64px;
+      font-size: 3.5vw;
       color: var(--white);
       line-height: 1;
-    }
-
-    .logo-subtitle {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 20px;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--pink);
     }
 
     /* --- Goals --- */
     .goals-area {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 1vh;
       flex: 1;
+      overflow: hidden;
     }
 
     .goals-heading {
       font-family: 'Share Tech Mono', monospace;
-      font-size: 16px;
+      font-size: 1.1vw;
       text-transform: uppercase;
       letter-spacing: 0.1em;
       color: var(--pink);
-      margin-bottom: 4px;
+      flex-shrink: 0;
     }
 
-    /* --- Round and Phase --- */
-    .round-area {
+    #goals-display {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 0.8vh;
+      overflow: hidden;
+    }
+
+    .goal-item {
+      font-family: 'Inter', sans-serif;
+      font-size: 1.3vw;
+      color: var(--off-white);
+      line-height: 1.4;
+      padding: 0.8vh 1vw;
+      border-left: 3px solid var(--teal);
+      background: rgba(255,255,255,0.04);
+      border-radius: 0 4px 4px 0;
+    }
+
+    /* --- Round Area --- */
+    .round-area {
+      flex-shrink: 0;
     }
 
     .round-label {
       font-family: 'Share Tech Mono', monospace;
-      font-size: 16px;
+      font-size: 1.1vw;
       text-transform: uppercase;
       letter-spacing: 0.1em;
       color: var(--pink);
@@ -124,35 +129,37 @@
     .round-value {
       font-family: 'Fraunces', serif;
       font-weight: 700;
-      font-size: 48px;
+      font-size: 3.5vw;
       color: var(--teal);
       line-height: 1;
     }
 
     .phase-label {
       font-family: 'Share Tech Mono', monospace;
-      font-size: 18px;
+      font-size: 1.1vw;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--off-white);
       opacity: 0.7;
+      margin-top: 0.5vh;
     }
 
     /* --- Right Panel --- */
     .right-panel {
       display: grid;
       grid-template-rows: 1fr auto;
-      padding: 40px 48px;
-      gap: 24px;
+      padding: 3vh 3vw;
+      gap: 2vh;
       overflow: hidden;
+      min-width: 0;
     }
 
     /* --- Khaos Area --- */
     .khaos-area {
       display: grid;
       grid-template-columns: 1fr auto;
-      gap: 32px;
-      align-items: center;
+      gap: 2vw;
+      align-items: start;
       overflow: hidden;
       min-height: 0;
     }
@@ -161,33 +168,33 @@
     .phase-instruction-area {
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      justify-content: center;
+      gap: 1.5vh;
+      overflow: hidden;
+      min-width: 0;
     }
 
-    .phase-number {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 18px;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--pink);
+    .phase-block {
+      margin-bottom: 1.5vh;
+    }
+
+    .phase-block:last-child {
+      margin-bottom: 0;
     }
 
     .phase-heading {
       font-family: 'Fraunces', serif;
       font-weight: 700;
-      font-size: 42px;
+      font-size: 2.8vw;
       color: var(--white);
       line-height: 1.1;
-      margin-bottom: 8px;
+      margin-bottom: 0.5vh;
     }
 
     .phase-body {
       font-family: 'Inter', sans-serif;
-      font-size: 20px;
+      font-size: 1.4vw;
       color: var(--off-white);
       line-height: 1.5;
-      max-width: 800px;
     }
 
     /* --- Khaos Image --- */
@@ -195,33 +202,31 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 1vh;
       flex-shrink: 0;
     }
 
     .khaos-image-area {
-      width: min(380px, 35vw);
-      height: min(380px, 35vw);
+      width: 25vw;
+      height: 25vw;
       border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
     }
 
     .khaos-image-label {
       font-family: 'Share Tech Mono', monospace;
-      font-size: 16px;
+      font-size: 0.9vw;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--pink);
       text-align: center;
     }
 
-
     .khaos-stage-label {
       font-family: 'Share Tech Mono', monospace;
-      font-size: 24px;
+      font-size: 1.8vw;
       text-transform: uppercase;
       letter-spacing: 0.1em;
       color: var(--white);
@@ -241,19 +246,20 @@
       align-items: center;
       justify-content: space-between;
       border-top: 1px solid rgba(131, 109, 177, 0.4);
-      padding-top: 24px;
-      gap: 32px;
+      padding-top: 1.5vh;
+      gap: 2vw;
+      flex-shrink: 0;
     }
 
     .khaos-health-display {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 0.5vh;
     }
 
     .khaos-health-label {
       font-family: 'Share Tech Mono', monospace;
-      font-size: 16px;
+      font-size: 1vw;
       text-transform: uppercase;
       letter-spacing: 0.1em;
       color: var(--pink);
@@ -262,13 +268,13 @@
     .khaos-health-value {
       font-family: 'Fraunces', serif;
       font-weight: 700;
-      font-size: 40px;
+      font-size: 2.5vw;
       color: var(--teal);
     }
 
     .khaos-health-bar-wrap {
-      flex: 1;
-      height: 16px;
+      width: 20vw;
+      height: 12px;
       background: rgba(255,255,255,0.1);
       border-radius: 8px;
       overflow: hidden;
@@ -285,13 +291,13 @@
     .targets-area {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      min-width: 280px;
+      gap: 0.5vh;
+      min-width: 15vw;
     }
 
     .targets-heading {
       font-family: 'Share Tech Mono', monospace;
-      font-size: 16px;
+      font-size: 1vw;
       text-transform: uppercase;
       letter-spacing: 0.1em;
       color: var(--pink);
@@ -300,76 +306,50 @@
     .target-name {
       font-family: 'Fraunces', serif;
       font-weight: 700;
-      font-size: 28px;
+      font-size: 1.8vw;
       color: var(--peach);
     }
 
     .last-targets-heading {
       font-family: 'Share Tech Mono', monospace;
-      font-size: 13px;
+      font-size: 0.85vw;
       text-transform: uppercase;
       letter-spacing: 0.1em;
       color: var(--purple);
-      margin-top: 8px;
+      margin-top: 0.5vh;
     }
 
-     .last-target-name {
+    .last-target-name {
       font-family: 'Share Tech Mono', monospace;
-      font-size: 16px;
+      font-size: 1vw;
       color: var(--purple);
-    }
-
-    /* --- Phase Blocks --- */
-    .phase-block {
-      margin-bottom: 24px;
-    }
-
-    .phase-block:last-child {
-      margin-bottom: 0;
     }
 
     /* --- Inline Targets --- */
     .targets-inline {
-      margin-top: 12px;
+      margin-top: 1vh;
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 0.8vw;
     }
 
     .target-name-inline {
       font-family: 'Fraunces', serif;
       font-weight: 700;
-      font-size: 32px;
+      font-size: 2vw;
       color: var(--peach);
       line-height: 1.2;
       background: rgba(247, 154, 111, 0.15);
       border: 2px solid var(--peach);
       border-radius: 6px;
-      padding: 4px 16px;
+      padding: 0.3vh 1vw;
     }
 
     .target-name-inline.muted {
-      font-size: 20px;
+      font-size: 1.4vw;
       opacity: 0.5;
       background: none;
       border-color: transparent;
-    }
-
-    /* --- Goals --- */
-    .goal-item {
-      font-family: 'Inter', sans-serif;
-      font-size: 20px;
-      color: var(--off-white);
-      line-height: 1.4;
-      padding: 10px 16px;
-      border-left: 3px solid var(--teal);
-      background: rgba(255,255,255,0.04);
-      border-radius: 0 4px 4px 0;
-      margin-bottom: 10px;
-    }
-
-    .goal-item:last-child {
-      margin-bottom: 0;
     }
 
     .hidden { display: none; }
