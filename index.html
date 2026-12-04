@@ -87,11 +87,18 @@
         </div>
 
         <!-- Session Summary Modal -->
-        <div id="summary-modal" class="modal-overlay hidden">
+        <div id="summary-modal"
+          class="modal-overlay hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="summary-modal-title">
           <div class="modal-box">
             <div class="modal-header">
-              <h2 id="summary-modal-title">Session Summary</h2>
+              <h2 id="summary-modal-title">
+                Session Summary
+              </h2>
               <button class="btn-secondary btn-small"
+                id="btn-close-modal"
                 onclick="closeSummaryModal()">
                 Close
               </button>

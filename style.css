@@ -63,7 +63,7 @@ h3 { font-size: 1.2rem; margin-bottom: 0.75rem; }
   font-size: 1rem;
 }
 
-.muted { opacity: 0.6; }
+.muted { color: var(--blue); }
 
 .label {
   color: var(--pink);
@@ -393,8 +393,8 @@ h3 { font-size: 1.2rem; margin-bottom: 0.75rem; }
 .btn-warning:hover { opacity: 0.85; }
 
 .btn-danger {
-  background: transparent;
-  color: var(--orange);
+  background: var(--orange);
+  color: var(--off-white);
   border: 2px solid var(--orange);
   padding: 0.6rem 1.5rem;
   font-family: 'Share Tech Mono', monospace;
@@ -403,12 +403,11 @@ h3 { font-size: 1.2rem; margin-bottom: 0.75rem; }
   letter-spacing: 0.05em;
   border-radius: 4px;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s;
+  transition: background 0.2s, color 0.2s, opacity 0.2s;
 }
 
 .btn-danger:hover {
-  background: var(--orange);
-  color: var(--navy);
+  opacity: 0.85;
 }
 
 .btn-small {
@@ -434,6 +433,17 @@ input[type="number"] {
 input[type="text"]:focus,
 input[type="number"]:focus {
   outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+
+a:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
 }
 
 input:disabled {
@@ -842,8 +852,7 @@ input:disabled {
   font-family: 'Inter', sans-serif;
   font-size: 0.8rem;
   font-style: italic;
-  color: var(--purple);
-  opacity: 0.8;
+  color: var(--blue);
 }
 
 /* --- Modal --- */

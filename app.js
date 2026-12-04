@@ -79,6 +79,16 @@ document.addEventListener('DOMContentLoaded', () => {
     publishBtn.addEventListener('click', publishDisplay);
 
   loadSessions();
+  // Close modal on Escape key
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const modal =
+        document.getElementById('summary-modal');
+      if (modal && !modal.classList.contains('hidden')) {
+        closeSummaryModal();
+      }
+    }
+  });
 });
 
 // ============================================================
@@ -256,14 +266,15 @@ function loadSessions() {
           }
           ${session.gameStatus !== 'Setup'
             ? `<button class="btn-secondary btn-small"
-                 onclick="viewSummary('${session.sessionId}')">
+                 onclick="viewSummary(
+                   '${session.sessionId}', this)">
                  View Summary
                </button>
                <button class="btn-secondary btn-small"
                  onclick="downloadSessionCSV(
                    '${session.sessionId}')">
                  Download CSV
-               </button>`
+               </button>
             : ''
           }
           <button class="btn-danger btn-small"
@@ -316,7 +327,9 @@ function deleteSession(sessionId) {
     );
 }
 
-function viewSummary(sessionId) {
+function viewSummary(sessionId, triggerEl) {
+  // Store the trigger element to return focus on close
+  window._modalTrigger = triggerEl || null;
   const { _db: db, _ref: ref, _get: get } = window;
 
   get(ref(db, `skillrealms/sessions/${sessionId}`))
@@ -532,13 +545,26 @@ function renderSummaryModal(session) {
     `Summary: ${escapeHtml(meta.sessionName)}`;
   document.getElementById('summary-modal-content')
     .innerHTML = html;
-  document.getElementById('summary-modal')
-    .classList.remove('hidden');
+  const modal =
+    document.getElementById('summary-modal');
+  modal.classList.remove('hidden');
+
+  // Move focus to the Close button
+  setTimeout(() => {
+    const closeBtn =
+      document.getElementById('btn-close-modal');
+    if (closeBtn) closeBtn.focus();
+  }, 50);
 }
 
 function closeSummaryModal() {
   document.getElementById('summary-modal')
     .classList.add('hidden');
+  // Return focus to the element that opened the modal
+  if (window._modalTrigger) {
+    window._modalTrigger.focus();
+    window._modalTrigger = null;
+  }
 }
 
 function downloadSessionCSV(sessionId) {
@@ -591,6 +617,8 @@ function buildAndDownloadCSV(sessions, filename) {
   rows.push('# FIELD DESCRIPTIONS');
   rows.push('# Session Name: ' +
     'The name given to the session by the GM');
+  rows.push('# Session ID: ' +
+    'The unique identifier for the session');
   rows.push('# Date: ' +
     'The date the session was created');
   rows.push('# Difficulty: ' +
@@ -627,6 +655,7 @@ function buildAndDownloadCSV(sessions, filename) {
   // Header row
   rows.push([
     'Session Name',
+    'Session ID',
     'Date',
     'Difficulty',
     'Total Players',
@@ -690,6 +719,7 @@ function buildAndDownloadCSV(sessions, filename) {
 
         rows.push([
           csvEscape(meta.sessionName || ''),
+          csvEscape(meta.sessionId || ''),
           csvEscape(meta.date || ''),
           meta.difficulty || '',
           meta.totalPlayers || '',
