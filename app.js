@@ -1978,6 +1978,13 @@ function loadDisplayTab(meta) {
     .classList.add('hidden');
   document.getElementById('display-form')
     .classList.remove('hidden');
+  // Set preview URL immediately with session ID
+  const previewFrame =
+    document.getElementById('display-preview-frame');
+  if (previewFrame) {
+    previewFrame.src =
+      `display.html?mode=preview&session=${sessionId}`;
+  }
 
   // Load draft state from Firebase if it exists
   const { _db: db, _ref: ref, _onValue: onValue } = window;
@@ -2209,10 +2216,14 @@ function updatePreview() {
     document.getElementById('display-preview-frame');
   if (!frame) return;
   const sessionId = window._activeSessionId;
-  if (!sessionId) return;
+  if (!sessionId) {
+    frame.src = '';
+    return;
+  }
   frame.src =
     `display.html?mode=preview&session=${sessionId}`;
 }
+
 
 function publishDisplay() {
   if (!window._activeSessionId) return;
