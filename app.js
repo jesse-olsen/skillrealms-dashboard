@@ -467,6 +467,27 @@ function saveTeamRow(index) {
     }
   }
 
+  // Check for duplicate team names (case-insensitive)
+  if (newName.trim() !== '') {
+    const duplicate = _teams.some((t, i) =>
+      i !== index &&
+      t.teamName.trim().toLowerCase() ===
+        newName.trim().toLowerCase()
+    );
+    if (duplicate) {
+      alert(
+        'Another team already has this name. ' +
+        'Please choose a different name.'
+      );
+      // Restore the input to its previous value
+      const nameInput =
+        document.getElementById(`team-name-${index}`);
+      if (nameInput)
+        nameInput.value = _teams[index].teamName;
+      return;
+    }
+  }
+
   _teams[index].teamName    = newName;
   _teams[index].playerCount = newPlayers;
 
@@ -1392,6 +1413,7 @@ function loadBattleTab(meta) {
             _currentTargets = targets;
             renderTargetingResults(targets);
             updateAdvanceRoundButton(meta);
+            // Do NOT call sendTargetsToDisplay here
           }
         });
     }
@@ -1655,18 +1677,40 @@ function advanceRound() {
         return;
       }
 
-        return update(
-          ref(db, `skillrealms/sessions/${sessionId}/meta`),
-          {
-            currentRound:          nextRound,
-            currentPhase:          'Phase1',
-            shootTargets:          [],
-            shootTargetsPublished: false,
-            lastUpdated:           Date.now()
-          }
-        ).then(() => {
-          return publishPhase('Phase1');
-        }).then(() => {
+        // Move current targets to lastRoundTargets
+        // before advancing
+        const { _get: get } = window;
+        return get(ref(db,
+          `skillrealms/sessions/${sessionId}/published`))
+          .then(pubSnap => {
+            const pub = pubSnap.exists()
+              ? pubSnap.val() : {};
+            const currentTargets =
+              pub.shootTargets || [];
+
+            return update(
+              ref(db,
+                `skillrealms/sessions/${sessionId}/published`),
+              {
+                shootTargets:     [],
+                lastRoundTargets: currentTargets
+              }
+            );
+          }).then(() =>
+            update(
+              ref(db,
+                `skillrealms/sessions/${sessionId}/meta`),
+              {
+                currentRound:          nextRound,
+                currentPhase:          'Phase1',
+                shootTargets:          [],
+                shootTargetsPublished: false,
+                lastUpdated:           Date.now()
+              }
+            )
+          ).then(() => {
+            return publishPhase('Phase1');
+          }).then(() => {
         // Reset cooperate flags for all teams
         const teamUpdates = {};
         _teams.forEach(t => {
@@ -2187,26 +2231,18 @@ function sendTargetsToDisplay() {
     window;
   const sessionId = window._activeSessionId;
 
-  const targetIds = _currentTargets.map(t => t.teamId);
+  const targetIds   = _currentTargets.map(t => t.teamId);
+  const targetNames = _currentTargets.map(t => t.teamName);
 
   get(ref(db,
     `skillrealms/sessions/${sessionId}/published`))
     .then(snapshot => {
-      const existing = snapshot.exists()
-        ? snapshot.val() : {};
-
-      // Replace lastRoundTargets with only the current
-      // set — never accumulate
-      const previous = existing.shootTargets || [];
-
       return update(
         ref(db,
           `skillrealms/sessions/${sessionId}/published`),
         {
-          shootTargets:     targetIds,
-          lastRoundTargets: previous.length > 0
-                              ? previous
-                              : []
+          shootTargets:      targetIds,
+          shootTargetNames:  targetNames
         }
       );
     })

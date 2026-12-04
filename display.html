@@ -657,8 +657,9 @@
               if (!snapshot.exists()) return;
               const pub = snapshot.val();
               updateTargets(
-                pub.shootTargets     || [],
-                pub.lastRoundTargets || [],
+                pub.shootTargetNames  ||
+                  pub.shootTargets    || [],
+                pub.lastRoundTargets  || [],
                 _teamNames
               );
             }
