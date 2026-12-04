@@ -141,16 +141,19 @@
     .right-panel {
       display: grid;
       grid-template-rows: 1fr auto;
-      padding: 60px 64px;
-      gap: 40px;
+      padding: 40px 48px;
+      gap: 24px;
+      overflow: hidden;
     }
 
     /* --- Khaos Area --- */
     .khaos-area {
       display: grid;
       grid-template-columns: 1fr auto;
-      gap: 48px;
+      gap: 32px;
       align-items: center;
+      overflow: hidden;
+      min-height: 0;
     }
 
     /* --- Phase Instruction --- */
@@ -196,8 +199,8 @@
     }
 
     .khaos-image-area {
-      width: 600px;
-      height: 600px;
+      width: min(500px, 40vh);
+      height: min(500px, 40vh);
       border-radius: 12px;
       display: flex;
       align-items: center;
