@@ -1663,6 +1663,8 @@ function advanceRound() {
             lastUpdated:           Date.now()
           }
         ).then(() => {
+          return publishPhase('Phase1');
+        }).then(() => {
         // Reset cooperate flags for all teams
         const teamUpdates = {};
         _teams.forEach(t => {
@@ -1838,9 +1840,10 @@ function navigatePhase(direction) {
             currentPhase: prevPhase,
             lastUpdated:  Date.now()
           }
-        ).then(() =>
-          publishPhase(prevPhase)
-        );
+        ).then(() => {
+          return publishPhase(prevPhase);
+        });
+
       }
 
       if (direction === 'next') {
@@ -1852,7 +1855,9 @@ function navigatePhase(direction) {
               currentPhase: 'Phase2',
               lastUpdated:  Date.now()
             }
-          ).then(() => publishPhase('Phase2'));
+          ).then(() => {
+            return publishPhase('Phase2');
+          });
         }
 
         if (phase === 'Phase2') {
@@ -1863,7 +1868,9 @@ function navigatePhase(direction) {
               currentPhase: 'Phase3',
               lastUpdated:  Date.now()
             }
-          ).then(() => publishPhase('Phase3'));
+          ).then(() => {
+            return publishPhase('Phase3');
+          });
         }
 
         if (phase === 'Phase3') {
