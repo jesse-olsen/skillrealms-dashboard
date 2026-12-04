@@ -77,7 +77,7 @@
     }
 
     .display-logo {
-      width: min(26vw, 240px);
+      width: min(30vw, 280px);
       height: auto;
     }
 
@@ -172,15 +172,17 @@
     .phase-instruction-area {
       display: flex;
       flex-direction: column;
-      gap: 1.5vh;
-      overflow: hidden;
+      gap: 1vh;
+      overflow-y: auto;
+      overflow-x: hidden;
       min-width: 0;
-      justify-content: center;
-      padding-top: 5vh;
+      justify-content: flex-start;
+      padding-top: 2vh;
     }
 
     .phase-block {
-      margin-bottom: 1.5vh;
+      margin-bottom: 1vh;
+      flex-shrink: 0;
     }
 
     .phase-block:last-child {
@@ -223,13 +225,29 @@
 
     .khaos-image-label {
       font-family: 'Share Tech Mono', monospace;
-      font-size: 1.2vw;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--pink);
       text-align: center;
       max-width: 25vw;
       line-height: 1.4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2vh;
+    }
+
+    .khaos-name-main {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 2.5vw;
+      color: var(--white);
+      letter-spacing: 0.05em;
+    }
+
+    .khaos-name-sub {
+      font-size: 1vw;
+      color: var(--pink);
       white-space: nowrap;
     }
 
@@ -497,7 +515,8 @@
               id="khaos-stage-label">Healthy</span>
           </div>
           <div class="khaos-image-label">
-            Khaos, the Multiversal Mecha-Dragon
+            <span class="khaos-name-main">Khaos</span>
+            <span class="khaos-name-sub">Multiversal&nbsp;Mecha&#8209;Dragon</span>
           </div>
         </div>
 
