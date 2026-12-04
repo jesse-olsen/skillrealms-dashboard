@@ -5,6 +5,11 @@
   <meta name="viewport"
     content="width=device-width, initial-scale=1.0" />
   <title>SkillRealms — Room Display</title>
+  <link rel="icon" type="image/png"
+    href="favicon-96x96.png" sizes="96x96" />
+  <link rel="shortcut icon" href="favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180"
+    href="apple-touch-icon.png" />
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -52,6 +57,8 @@
       grid-template-columns: 28vw 1fr;
       grid-template-rows: 1fr;
       overflow: hidden;
+      position: relative;
+      z-index: 1;
     }
 
     /* --- Left Panel --- */
@@ -69,12 +76,9 @@
       flex-shrink: 0;
     }
 
-    .logo-title {
-      font-family: 'Fraunces', serif;
-      font-weight: 700;
-      font-size: 3.5vw;
-      color: var(--white);
-      line-height: 1;
+    .display-logo {
+      width: min(22vw, 200px);
+      height: auto;
     }
 
     /* --- Goals --- */
@@ -217,11 +221,13 @@
 
     .khaos-image-label {
       font-family: 'Share Tech Mono', monospace;
-      font-size: 0.9vw;
+      font-size: 1.2vw;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--pink);
       text-align: center;
+      max-width: 25vw;
+      line-height: 1.4;
     }
 
     .khaos-stage-label {
@@ -282,7 +288,7 @@
 
     .khaos-health-bar-fill {
       height: 100%;
-      background: var(--teal);
+      background: var(--orange);
       border-radius: 8px;
       transition: width 0.5s ease;
     }
@@ -352,18 +358,119 @@
       border-color: transparent;
     }
 
+    /* --- Decorative Background --- */
+    .deco-grid-pink {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      background-image: url('grid-pink.png');
+      background-size: cover;
+      background-position: top center;
+      opacity: 0.12;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .deco-grid-orange {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 60%;
+      height: 40%;
+      background-image: url('grid-orange.png');
+      background-size: cover;
+      background-position: bottom center;
+      opacity: 0.08;
+      pointer-events: none;
+      z-index: 0;
+      transform: rotate(180deg);
+    }
+
+    .deco-shape-circle {
+      position: fixed;
+      top: -80px;
+      left: -80px;
+      width: 280px;
+      height: 280px;
+      background-image: url('shape-circle-purple.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      opacity: 0.25;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .deco-shape-triangle {
+      position: fixed;
+      bottom: -40px;
+      right: -40px;
+      width: 220px;
+      height: 220px;
+      background-image: url('shape-triangle-pink.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      opacity: 0.3;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .deco-shape-pentagon {
+      position: fixed;
+      top: 40%;
+      right: -60px;
+      width: 180px;
+      height: 180px;
+      background-image: url('shape-pentagon-teal.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      opacity: 0.2;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .deco-shape-square {
+      position: fixed;
+      bottom: 10%;
+      left: 25%;
+      width: 120px;
+      height: 120px;
+      background-image: url('shape-square-orange.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      opacity: 0.15;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .display-root {
+      position: relative;
+      z-index: 1;
+    }
+
     .hidden { display: none; }
 
   </style>
 </head>
 <body>
+  <!-- Decorative background -->
+  <div class="deco-grid-pink" aria-hidden="true"></div>
+  <div class="deco-grid-orange" aria-hidden="true"></div>
+  <div class="deco-shape-circle" aria-hidden="true"></div>
+  <div class="deco-shape-triangle" aria-hidden="true"></div>
+  <div class="deco-shape-pentagon" aria-hidden="true"></div>
+  <div class="deco-shape-square" aria-hidden="true"></div>
+
   <div class="display-root">
 
     <!-- Left Panel -->
     <div class="left-panel">
 
     <div class="logo-area">
-      <div class="logo-title">SkillRealms</div>
+      <img src="logo-dark.png"
+        alt="SkillRealms"
+        class="display-logo" />
     </div>
 
       <div class="goals-area">
@@ -425,7 +532,7 @@
           <div class="last-targets-heading"
             id="last-targets-heading"
             style="display:none;">
-            Last Round
+            Khaos Shoot Attacks Last Round
           </div>
           <div id="display-last-targets-list"></div>
         </div>
@@ -511,9 +618,21 @@
         }
       );
 
+      // Load team names for target display
+      let _teamNames = {};
+      onValue(
+        ref(db,
+          `skillrealms/sessions/${sessionId}/teams`),
+        (snapshot) => {
+          if (!snapshot.exists()) return;
+          snapshot.forEach(child => {
+            const t = child.val();
+            _teamNames[t.teamId] = t.teamName;
+          });
+        }
+      );
+
       // Listen for published targets
-      // (both preview and display read from published
-      // for targets — targets are sent explicitly)
       onValue(
         ref(db,
           `skillrealms/sessions/${sessionId}/published`),
@@ -522,7 +641,8 @@
           const pub = snapshot.val();
           updateTargets(
             pub.shootTargets     || [],
-            pub.lastRoundTargets || []
+            pub.lastRoundTargets || [],
+            _teamNames
           );
         }
       );
@@ -698,9 +818,13 @@
 
     // Store current targets for inline re-render
     let _currentTargets = [];
+    let _lastTargets    = [];
+    let _teamNamesCache = {};
 
-    function updateTargets(current, last) {
+    function updateTargets(current, last, teamNames) {
+      if (teamNames) _teamNamesCache = teamNames;
       _currentTargets = current || [];
+      _lastTargets    = last    || [];
 
       const lastListEl =
         document.getElementById(
@@ -708,15 +832,20 @@
       const lastHeadingEl =
         document.getElementById('last-targets-heading');
 
+      // Resolve team ID to name
+      function resolveName(id) {
+        return _teamNamesCache[id] || id;
+      }
+
       // Update inline targets if Phase3 is active
       const inlineEl =
         document.getElementById('display-targets-inline');
       if (inlineEl) {
         if (_currentTargets.length > 0) {
           inlineEl.innerHTML =
-            _currentTargets.map(name =>
+            _currentTargets.map(id =>
               `<div class="target-name-inline">
-                ${escapeHtml(name)}
+                ${escapeHtml(resolveName(id))}
               </div>`
             ).join('');
         } else {
@@ -727,15 +856,16 @@
       }
 
       // Last round targets — shown on all screens
-      if (last && last.length > 0) {
+      if (_lastTargets.length > 0) {
         if (lastHeadingEl)
           lastHeadingEl.style.display = 'block';
         if (lastListEl) {
-          lastListEl.innerHTML = last.map(name =>
-            `<div class="last-target-name">
-              ${escapeHtml(name)}
-            </div>`
-          ).join('');
+          lastListEl.innerHTML =
+            _lastTargets.map(id =>
+              `<div class="last-target-name">
+                ${escapeHtml(resolveName(id))}
+              </div>`
+            ).join('');
         }
       } else {
         if (lastHeadingEl)

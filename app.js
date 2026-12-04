@@ -1861,6 +1861,13 @@ function navigatePhase(direction) {
         }
 
         if (phase === 'Phase2') {
+          if (!_damageSubmitted) {
+            alert(
+              'Please submit damage on the Damage Entry ' +
+              'tab before advancing to Khaos Attacks.'
+            );
+            return;
+          }
           return update(
             ref(db,
               `skillrealms/sessions/${sessionId}/meta`),
