@@ -909,9 +909,8 @@
               </div>`
             ).join('');
         } else {
-          inlineEl.innerHTML =
-            '<div class="target-name-inline muted">' +
-            'No targets selected yet.</div>';
+          // Show nothing until targets are sent
+          inlineEl.innerHTML = '';
         }
       }
 
