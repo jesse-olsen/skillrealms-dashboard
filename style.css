@@ -87,8 +87,14 @@ h3 { font-size: 1.2rem; margin-bottom: 0.75rem; }
   margin-bottom: 1rem;
 }
 
+.app-header-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
 .dashboard-logo {
-  height: 40px;
+  height: 42px;
   width: auto;
 }
 
@@ -181,11 +187,11 @@ h3 { font-size: 1.2rem; margin-bottom: 0.75rem; }
 }
 
 .stat-value {
-  font-family: 'Fraunces', serif;
-  font-weight: 700;
+  font-family: 'Share Tech Mono', monospace;
   font-size: 2rem;
   color: var(--teal);
   display: block;
+  letter-spacing: 0.05em;
 }
 
 /* --- Defense Tables --- */
@@ -299,8 +305,8 @@ h3 { font-size: 1.2rem; margin-bottom: 0.75rem; }
 }
 
 .session-item-name {
-  font-family: 'Fraunces', serif;
-  font-weight: 700;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
   color: var(--white);
   font-size: 1.1rem;
 }
@@ -947,10 +953,10 @@ input:disabled {
 }
 
 .summary-stat-value {
-  font-family: 'Fraunces', serif;
-  font-weight: 700;
+  font-family: 'Share Tech Mono', monospace;
   font-size: 1.5rem;
   color: var(--teal);
+  letter-spacing: 0.05em;
 }
 
 .summary-stats-grid {
