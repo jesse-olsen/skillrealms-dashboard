@@ -610,34 +610,35 @@
         }
       );
 
-      // Load team names for target display
+      // Load team names first, then listen for targets
       let _teamNames = {};
-      onValue(
-        ref(db,
-          `skillrealms/sessions/${sessionId}/teams`),
-        (snapshot) => {
-          if (!snapshot.exists()) return;
-          snapshot.forEach(child => {
-            const t = child.val();
-            _teamNames[t.teamId] = t.teamName;
-          });
-        }
-      );
 
-      // Listen for published targets
-      onValue(
-        ref(db,
-          `skillrealms/sessions/${sessionId}/published`),
-        (snapshot) => {
-          if (!snapshot.exists()) return;
-          const pub = snapshot.val();
-          updateTargets(
-            pub.shootTargets     || [],
-            pub.lastRoundTargets || [],
-            _teamNames
+      get(ref(db,
+        `skillrealms/sessions/${sessionId}/teams`))
+        .then(snapshot => {
+          if (snapshot.exists()) {
+            snapshot.forEach(child => {
+              const t = child.val();
+              _teamNames[t.teamId] = t.teamName;
+            });
+          }
+
+          // Only start listening for targets after
+          // team names are loaded
+          onValue(
+            ref(db,
+              `skillrealms/sessions/${sessionId}/published`),
+            (snapshot) => {
+              if (!snapshot.exists()) return;
+              const pub = snapshot.val();
+              updateTargets(
+                pub.shootTargets     || [],
+                pub.lastRoundTargets || [],
+                _teamNames
+              );
+            }
           );
-        }
-      );
+        });
     }
 
     // --------------------------------------------------------
