@@ -2006,7 +2006,7 @@ function loadDisplayTab(meta) {
   // Listen for published target changes
   onValue(
     ref(db, `skillrealms/sessions/${sessionId}/published`),
-    (snapshot) => {
+   (snapshot) => {
       if (!snapshot.exists()) return;
       const pub = snapshot.val();
       renderDisplayTargets(
@@ -2015,6 +2015,9 @@ function loadDisplayTab(meta) {
       );
     }
   );
+
+  // Load preview with session ID in URL
+  updatePreview();
 }
 
 function renderDisplayControls() {
@@ -2205,11 +2208,10 @@ function updatePreview() {
   const frame =
     document.getElementById('display-preview-frame');
   if (!frame) return;
-
-  // Reload the iframe to reflect latest draft state
-  const src = frame.src;
-  frame.src = '';
-  setTimeout(() => { frame.src = src; }, 50);
+  const sessionId = window._activeSessionId;
+  if (!sessionId) return;
+  frame.src =
+    `display.html?mode=preview&session=${sessionId}`;
 }
 
 function publishDisplay() {

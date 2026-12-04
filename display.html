@@ -424,12 +424,14 @@
     // Preview reads from localStorage (same origin as GM)
     // Display reads from localStorage too
     const sessionId =
+      params.get('session') ||
       localStorage.getItem('activeSessionId');
 
     if (!sessionId) {
       document.getElementById('display-phase-heading')
         .textContent = 'Waiting for session...';
     } else {
+
       const dataPath = isPreview
         ? `skillrealms/sessions/${sessionId}/draft`
         : `skillrealms/sessions/${sessionId}/published`;
