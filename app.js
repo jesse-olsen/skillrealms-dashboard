@@ -1425,8 +1425,9 @@ function updateBattleDisplay(meta) {
     .textContent =
     `${meta.currentRound} of ${meta.maxRounds}`;
 
-  document.getElementById('battle-khaos-health')
-    .textContent =
+  const battleHealthEl =
+    document.getElementById('battle-khaos-health');
+  if (battleHealthEl) battleHealthEl.textContent =
     `${meta.khaosCurrentHealth} / ${meta.khaosMaxHealth}`;
 
   const largel =
