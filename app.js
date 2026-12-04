@@ -1359,8 +1359,10 @@ function loadBattleTab(meta) {
   document.getElementById('battle-form')
     .classList.remove('hidden');
 
-  document.getElementById('battle-session-name').textContent =
-    `${meta.sessionName} (ID ${window._activeSessionId})`;
+  document.getElementById('battle-session-name').innerHTML =
+    `${escapeHtml(meta.sessionName)} ` +
+    `<span class="session-id-label">` +
+    `(ID ${window._activeSessionId})</span>`;
 
   updateBattleDisplay(meta);
 

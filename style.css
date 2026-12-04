@@ -831,6 +831,15 @@ input:disabled {
   flex-wrap: wrap;
 }
 
+/* --- Session ID --- */
+.session-id-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--purple);
+  opacity: 0.8;
+}
+
 /* --- Utility --- */
 .mt-1 { margin-top: 0.5rem; }
 .mt-2 { margin-top: 1rem; }
