@@ -862,21 +862,30 @@ input:disabled {
   width: 100%;
   max-width: 900px;
   max-height: 80vh;
-  overflow-y: auto;
-  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
 }
 
 .modal-header {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1.5rem;
+  padding: 1.5rem 2rem 1rem;
   border-bottom: 1px solid var(--purple);
-  padding-bottom: 1rem;
+  background: var(--navy);
 }
 
 .modal-header h2 {
   margin-bottom: 0;
+}
+
+#summary-modal-content {
+  padding: 1.5rem 2rem 2rem;
+  overflow-y: auto;
+  flex: 1;
 }
 
 /* --- Summary Tables --- */
