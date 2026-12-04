@@ -2025,13 +2025,11 @@ function loadDisplayTab(meta) {
 }
 
 function renderDisplayControls() {
-  // Update phase buttons
   document.querySelectorAll('.phase-btn').forEach(btn => {
     const phase = btn.getAttribute('data-phase');
     btn.classList.toggle('active', phase === _draft.phase);
   });
 
-  // Update toggles
   updateToggleButton(
     'toggle-khaos-health', _draft.showKhaosHealth
   );
@@ -2039,11 +2037,7 @@ function renderDisplayControls() {
     'toggle-round-damage', _draft.showRoundDamage
   );
 
-  // Render goals
   renderGoalsList();
-
-  // Update preview
-  updatePreview();
 }
 
 function updateToggleButton(id, value) {
