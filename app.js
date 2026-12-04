@@ -1378,6 +1378,7 @@ function loadBattleTab(meta) {
           updateAdvanceRoundButton(meta);
 
           // Auto-calculate targets when damage is submitted
+          // Never send to display automatically
           if (submitted && _currentTargets.length === 0) {
             const roundData = {};
             if (currentRoundData.exists()) {
@@ -1390,6 +1391,7 @@ function loadBattleTab(meta) {
             );
             _currentTargets = targets;
             renderTargetingResults(targets);
+            updateAdvanceRoundButton(meta);
           }
         });
     }
@@ -2192,6 +2194,9 @@ function sendTargetsToDisplay() {
     .then(snapshot => {
       const existing = snapshot.exists()
         ? snapshot.val() : {};
+
+      // Replace lastRoundTargets with only the current
+      // set — never accumulate
       const previous = existing.shootTargets || [];
 
       return update(
@@ -2199,7 +2204,9 @@ function sendTargetsToDisplay() {
           `skillrealms/sessions/${sessionId}/published`),
         {
           shootTargets:     targetIds,
-          lastRoundTargets: previous
+          lastRoundTargets: previous.length > 0
+                              ? previous
+                              : []
         }
       );
     })
@@ -2516,6 +2523,21 @@ function deleteGoal(index) {
 function randomiseGoals() {
   _draft.goalsOrder =
     fisherYatesShuffle(_draft.goalsOrder);
+  renderGoalsList();
+  saveDraft();
+}
+
+function resetGoals() {
+  if (!confirm(
+    'Reset goals to the three defaults? ' +
+    'Any custom goals will be lost.'
+  )) return;
+
+  _draft.goalsOrder = [
+    'Have fun, and ensure others can also have fun.',
+    'Defeat Khaos.',
+    'Ensure everyone ends the game conscious.'
+  ];
   renderGoalsList();
   saveDraft();
 }

@@ -489,11 +489,18 @@
                 <div id="goals-list">
                   <!-- Injected by JS -->
                 </div>
-                <button class="btn-secondary btn-small mt-2"
-                  id="btn-add-goal"
-                  onclick="addGoal()">
-                  + Add Goal
-                </button>
+                <div class="flex gap-1 mt-2 flex-wrap">
+                  <button class="btn-secondary btn-small"
+                    id="btn-add-goal"
+                    onclick="addGoal()">
+                    + Add Goal
+                  </button>
+                  <button class="btn-secondary btn-small"
+                    id="btn-reset-goals"
+                    onclick="resetGoals()">
+                    Reset to Defaults
+                  </button>
+                </div>
               </div>
 
               <!-- Shoot targets -->
@@ -517,17 +524,6 @@
                 </div>
               </div>
 
-              <!-- Publish -->
-              <div class="card mb-2">
-                <button class="btn-primary"
-                  id="btn-publish-display"
-                  onclick="publishDisplay()">
-                  Publish to Room Display
-                </button>
-                <p class="body-text muted mt-1"
-                  id="publish-status"></p>
-              </div>
-
             </div>
 
             <!-- Right column: preview -->
@@ -541,6 +537,12 @@
                   scrolling="no">
                 </iframe>
               </div>
+              <button class="btn-primary mt-2"
+                id="btn-publish-display">
+                Publish to Room Display
+              </button>
+              <p class="body-text muted mt-1"
+                id="publish-status"></p>
               <p class="body-text muted mt-1">
                 Preview only — changes are not live until
                 you click Publish.
