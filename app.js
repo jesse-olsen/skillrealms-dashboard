@@ -246,6 +246,14 @@ function loadSessions() {
           </span>
         </div>
         <div class="session-item-actions">
+          ${session.gameStatus === 'Finished'
+            ? ''
+            : `<button class="btn-primary btn-small"
+                 onclick="resumeSession('${session.sessionId}')">
+                 ${session.gameStatus === 'Setup'
+                   ? 'Open Setup' : 'Resume'}
+               </button>`
+          }
           ${session.gameStatus !== 'Setup'
             ? `<button class="btn-secondary btn-small"
                  onclick="viewSummary('${session.sessionId}')">
@@ -257,14 +265,6 @@ function loadSessions() {
                  Download CSV
                </button>`
             : ''
-          }
-          ${session.gameStatus === 'Finished'
-            ? ''
-            : `<button class="btn-primary btn-small"
-                 onclick="resumeSession('${session.sessionId}')">
-                 ${session.gameStatus === 'Setup'
-                   ? 'Open Setup' : 'Resume'}
-               </button>`
           }
           <button class="btn-danger btn-small"
             onclick="deleteSession('${session.sessionId}')">
