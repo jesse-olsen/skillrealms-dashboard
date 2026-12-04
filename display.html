@@ -592,6 +592,24 @@
         );
       });
 
+      // Ensure phase renders even if listener fires
+      // before DOM is fully ready
+      setTimeout(() => {
+        get(ref(db, dataPath)).then(snapshot => {
+          const data = snapshot.exists()
+            ? snapshot.val() : {};
+          updatePhase(data.phase || 'Phase1');
+          updateGoals(data.goalsOrder || [
+            'Have fun, and ensure others can also have fun.',
+            'Defeat Khaos.',
+            'Ensure everyone ends the game conscious.'
+          ]);
+          updateHealthVisibility(
+            data.showKhaosHealth || false
+          );
+        });
+      }, 500);
+
       // Listen for meta changes
       onValue(
         ref(db,
