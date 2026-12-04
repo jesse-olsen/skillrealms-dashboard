@@ -583,6 +583,47 @@ function downloadAllSessionsCSV() {
 function buildAndDownloadCSV(sessions, filename) {
   const rows = [];
 
+  // Data dictionary comment rows
+  rows.push('# SkillRealms Session Data Export');
+  rows.push('# Generated: ' +
+    new Date().toLocaleDateString('en-CA'));
+  rows.push('#');
+  rows.push('# FIELD DESCRIPTIONS');
+  rows.push('# Session Name: ' +
+    'The name given to the session by the GM');
+  rows.push('# Date: ' +
+    'The date the session was created');
+  rows.push('# Difficulty: ' +
+    'The difficulty setting for the session (1-20)');
+  rows.push('# Total Players: ' +
+    'The total number of players across all teams');
+  rows.push('# Khaos Max Health: ' +
+    'Khaos\'s maximum Health for this session');
+  rows.push('# Khaos Final Health: ' +
+    'Khaos\'s remaining Health at the end of the session');
+  rows.push('# Outcome: ' +
+    'Whether Khaos was Defeated or Survived');
+  rows.push('# Rounds Played: ' +
+    'The total number of rounds completed');
+  rows.push('# Team Number: ' +
+    'The team\'s number within the session');
+  rows.push('# Team Name: ' +
+    'The team\'s name');
+  rows.push('# Player Count: ' +
+    'The number of permanent members in the team');
+  rows.push('# Total Damage: ' +
+    'Total damage dealt by the team across all rounds');
+  rows.push('# Round: ' +
+    'The round number');
+  rows.push('# Round Damage: ' +
+    'Damage dealt by the team in this round');
+  rows.push('# Per Capita Damage: ' +
+    'Round damage divided by team size');
+  rows.push('# Was Targeted: ' +
+    'Whether Khaos targeted this team with Shoot ' +
+    'in this round');
+  rows.push('#');
+
   // Header row
   rows.push([
     'Session Name',
