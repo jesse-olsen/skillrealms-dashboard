@@ -592,8 +592,8 @@
         );
       });
 
-      // Ensure phase renders even if listener fires
-      // before DOM is fully ready
+      // Ensure all data renders after DOM and Firebase
+      // are both fully ready
       setTimeout(() => {
         get(ref(db, dataPath)).then(snapshot => {
           const data = snapshot.exists()
@@ -608,7 +608,21 @@
             data.showKhaosHealth || false
           );
         });
-      }, 500);
+
+        get(ref(db,
+          `skillrealms/sessions/${sessionId}/published`))
+          .then(snapshot => {
+            if (!snapshot.exists()) return;
+            const pub = snapshot.val();
+            updateTargets(
+              pub.shootTargetNames  ||
+                pub.shootTargets    || [],
+              pub.lastRoundTargetNames ||
+                pub.lastRoundTargets || [],
+              _teamNames
+            );
+          });
+      }, 800);
 
       // Listen for meta changes
       onValue(
