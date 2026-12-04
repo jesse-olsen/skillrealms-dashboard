@@ -87,6 +87,11 @@ h3 { font-size: 1.2rem; margin-bottom: 0.75rem; }
   margin-bottom: 1rem;
 }
 
+.dashboard-logo {
+  height: 48px;
+  width: auto;
+}
+
 .panel-header {
   display: flex;
   align-items: center;
