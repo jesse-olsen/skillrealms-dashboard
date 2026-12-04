@@ -637,8 +637,13 @@
           if (snapshot.exists()) {
             snapshot.forEach(child => {
               const t = child.val();
-              if (t && t.teamId && t.teamName) {
-                _teamNames[t.teamId] = t.teamName;
+              if (t && t.teamName) {
+                // Key by both the Firebase key and
+                // the teamId field in case they differ
+                _teamNames[child.key] = t.teamName;
+                if (t.teamId) {
+                  _teamNames[t.teamId] = t.teamName;
+                }
               }
             });
           }
