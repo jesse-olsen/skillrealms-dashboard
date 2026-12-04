@@ -24,7 +24,7 @@
     <nav class="tab-nav">
       <button class="tab-btn active" data-tab="sessions">Sessions</button>
       <button class="tab-btn" data-tab="setup">Setup</button>
-      <button class="tab-btn" data-tab="damage">Damage Entry</button>
+      <button class="tab-btn" data-tab="damage">Enter Damage</button>
       <button class="tab-btn" data-tab="battle">Manage Battle</button>
       <button class="tab-btn" data-tab="display">Display</button>
     </nav>
@@ -179,7 +179,7 @@
       <!-- DAMAGE ENTRY TAB -->
       <section id="tab-damage" class="tab-panel">
         <div class="panel-header">
-          <h2>Damage Entry</h2>
+          <h2>Enter Damage</h2>
         </div>
 
         <div id="damage-no-session" class="alert">
@@ -291,6 +291,30 @@
             </div>
           </div>
 
+          <!-- Khaos Health display and adjustment -->
+          <div class="card mb-2">
+            <h3>Khaos Health</h3>
+            <div class="khaos-health-display mb-2">
+              <div>
+                <span class="label">Current / Maximum</span>
+                <span class="stat-value"
+                  id="battle-khaos-health-large">—</span>
+              </div>
+            </div>
+            <div class="flex align-center gap-1">
+              <input type="number"
+                id="input-health-adjustment"
+                placeholder="Adjust (e.g. 20 or -20)"
+                style="max-width: 200px;" />
+              <button class="btn-warning btn-small"
+                id="btn-apply-health">
+                Apply
+              </button>
+            </div>
+            <p class="body-text muted mt-1"
+              id="battle-health-status"></p>
+          </div>
+
           <!-- Phase navigation -->
           <div class="card mb-2">
             <div class="panel-header">
@@ -328,7 +352,7 @@
               <h3>Shoot Targets</h3>
               <button class="btn-secondary btn-small"
                 id="btn-calculate-targets">
-                Calculate Targets
+                Recalculate Targets
               </button>
             </div>
             <p class="body-text muted mb-2"
@@ -374,30 +398,6 @@
                 </tbody>
               </table>
             </div>
-          </div>
-
-          <!-- Khaos Health display and adjustment -->
-          <div class="card mb-2">
-            <h3>Khaos Health</h3>
-            <div class="khaos-health-display mb-2">
-              <div>
-                <span class="label">Current / Maximum</span>
-                <span class="stat-value"
-                  id="battle-khaos-health-large">—</span>
-              </div>
-            </div>
-            <div class="flex align-center gap-1">
-              <input type="number"
-                id="input-health-adjustment"
-                placeholder="Adjust (e.g. 20 or -20)"
-                style="max-width: 200px;" />
-              <button class="btn-warning btn-small"
-                id="btn-apply-health">
-                Apply
-              </button>
-            </div>
-            <p class="body-text muted mt-1"
-              id="battle-health-status"></p>
           </div>
 
         </div>
@@ -465,8 +465,9 @@
                 <div class="panel-header">
                   <h3>Goals</h3>
                   <button class="btn-secondary btn-small"
-                    id="btn-calculate-targets">
-                    Recalculate Targets
+                    id="btn-randomise-goals"
+                    onclick="randomiseGoals()">
+                    Randomise Order
                   </button>
                 </div>
                 <p class="body-text muted mb-2">
