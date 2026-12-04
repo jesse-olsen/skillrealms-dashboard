@@ -732,6 +732,28 @@ input:disabled {
   padding: 0.2rem 0;
 }
 
+/* --- Phase Navigation --- */
+.phase-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.phase-nav-indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  flex: 1;
+  text-align: center;
+}
+
+.phase-nav-indicator .label {
+  margin-bottom: 0;
+}
+
 /* --- Utility --- */
 .mt-1 { margin-top: 0.5rem; }
 .mt-2 { margin-top: 1rem; }

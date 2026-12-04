@@ -296,19 +296,33 @@
             </div>
           </div>
 
-          <!-- Round advancement -->
+          <!-- Phase navigation -->
           <div class="card mb-2">
             <div class="panel-header">
-              <h3>Round</h3>
+              <h3>Phase</h3>
             </div>
-            <p class="body-text muted mb-2">
-              Damage must be submitted before advancing
-              to the next round.
-            </p>
-            <button class="btn-primary"
-              id="btn-advance-round">
-              Advance to Next Round
-            </button>
+            <div class="phase-nav">
+              <button class="btn-secondary"
+                id="btn-phase-back"
+                onclick="navigatePhase('back')">
+                Back
+              </button>
+              <div class="phase-nav-indicator">
+                <span class="label"
+                  id="phase-nav-current">
+                  Phase 1
+                </span>
+                <span class="body-text"
+                  id="phase-nav-name">
+                  Plan & Wait
+                </span>
+              </div>
+              <button class="btn-primary"
+                id="btn-phase-next"
+                onclick="navigatePhase('next')">
+                Next: Roll & Report
+              </button>
+            </div>
             <p class="body-text muted mt-1"
               id="battle-round-status"></p>
           </div>
@@ -380,46 +394,13 @@
             <!-- Left column: controls -->
             <div class="display-controls">
 
-              <!-- Phase selector -->
+              <!-- Visibility toggles only -->
               <div class="card mb-2">
-                <h3>Phase Instruction</h3>
-                <p class="body-text muted mb-2">
-                  Select the current phase to show players.
+                <h3>Phase</h3>
+                <p class="body-text muted">
+                  Phase is controlled from the
+                  Manage Battle tab.
                 </p>
-                <div class="phase-buttons">
-                  <button class="phase-btn"
-                    data-phase="Phase1"
-                    onclick="selectPhase('Phase1')">
-                    <span class="phase-btn-number">1</span>
-                    <span class="phase-btn-label">
-                      Plan &amp; Communicate
-                    </span>
-                  </button>
-                  <button class="phase-btn"
-                    data-phase="Phase2"
-                    onclick="selectPhase('Phase2')">
-                    <span class="phase-btn-number">2</span>
-                    <span class="phase-btn-label">
-                      Wait to Roll
-                    </span>
-                  </button>
-                  <button class="phase-btn"
-                    data-phase="Phase3"
-                    onclick="selectPhase('Phase3')">
-                    <span class="phase-btn-number">3</span>
-                    <span class="phase-btn-label">
-                      Roll
-                    </span>
-                  </button>
-                  <button class="phase-btn"
-                    data-phase="Phase4"
-                    onclick="selectPhase('Phase4')">
-                    <span class="phase-btn-number">4</span>
-                    <span class="phase-btn-label">
-                      Report Results
-                    </span>
-                  </button>
-                </div>
               </div>
 
               <!-- Visibility toggles -->

@@ -1325,6 +1325,8 @@ function loadBattleTab(meta) {
       if (!snapshot.exists()) return;
       const m = snapshot.val();
       updateBattleDisplay(m);
+      updateAdvanceRoundButton(m);
+
     }
   );
 
@@ -1400,50 +1402,103 @@ function updateBattleDisplay(meta) {
   stageEl.classList.remove(...stageClasses);
   stageEl.classList.add(`stage-${stage.toLowerCase()}`);
 
-  // Update advance round button state
-  updateAdvanceRoundButton(meta);
 }
 
 function updateAdvanceRoundButton(meta) {
-  const btn    =
-    document.getElementById('btn-advance-round');
-  const status =
+  const nextBtn  =
+    document.getElementById('btn-phase-next');
+  const backBtn  =
+    document.getElementById('btn-phase-back');
+  const status   =
     document.getElementById('battle-round-status');
+  const current  =
+    document.getElementById('phase-nav-current');
+  const nameLbl  =
+    document.getElementById('phase-nav-name');
 
-  if (!btn) return;
+  if (!nextBtn) return;
 
-  const isLastRound = meta.currentRound >= meta.maxRounds;
-  const isDefeated  =
+  const isDefeated =
     meta.gameStatus === 'Defeated' ||
     meta.gameStatus === 'Finished';
+  const isLastRound =
+    meta.currentRound >= meta.maxRounds;
+  const phase = meta.currentPhase || 'Phase1';
 
+  // Update phase indicator
+  const phaseNames = {
+    Phase1: 'Plan & Wait',
+    Phase2: 'Roll & Report',
+    Phase3: 'Khaos Attacks'
+  };
+  const phaseNumbers = {
+    Phase1: 'Phase 1',
+    Phase2: 'Phase 2',
+    Phase3: 'Phase 3'
+  };
+
+  if (current) current.textContent =
+    phaseNumbers[phase] || 'Phase 1';
+  if (nameLbl) nameLbl.textContent =
+    phaseNames[phase] || 'Plan & Wait';
+
+  // Back button
+  if (backBtn) {
+    backBtn.disabled = phase === 'Phase1';
+    backBtn.style.opacity =
+      phase === 'Phase1' ? '0.5' : '1';
+  }
+
+  // Next button
   if (isDefeated) {
-    btn.disabled      = true;
-    btn.style.opacity = '0.5';
-    status.textContent = 'Session is complete.';
+    nextBtn.disabled      = true;
+    nextBtn.style.opacity = '0.5';
+    nextBtn.textContent   = 'Session Complete';
+    if (status) status.textContent = '';
     return;
   }
 
-  if (isLastRound) {
-    btn.disabled      = true;
-    btn.style.opacity = '0.5';
-    status.textContent =
-      'Maximum rounds reached. Session complete.';
+  if (phase === 'Phase1') {
+    nextBtn.disabled      = false;
+    nextBtn.style.opacity = '1';
+    nextBtn.textContent   = 'Next: Roll & Report';
+    if (status) status.textContent = '';
     return;
   }
 
-  if (!_damageSubmitted) {
-    btn.disabled      = true;
-    btn.style.opacity = '0.5';
-    status.textContent =
-      'Submit damage on the Damage Entry tab first.';
+  if (phase === 'Phase2') {
+    nextBtn.disabled      = false;
+    nextBtn.style.opacity = '1';
+    nextBtn.textContent   = 'Next: Khaos Attacks';
+    if (status) status.textContent = '';
     return;
   }
 
-  btn.disabled      = false;
-  btn.style.opacity = '1';
-  status.textContent =
-    'Ready to advance to the next round.';
+  if (phase === 'Phase3') {
+    if (isLastRound) {
+      nextBtn.disabled      = true;
+      nextBtn.style.opacity = '0.5';
+      nextBtn.textContent   = 'Maximum Rounds Reached';
+      if (status) status.textContent =
+        'Maximum rounds reached. Session complete.';
+      return;
+    }
+
+    if (!_damageSubmitted) {
+      nextBtn.disabled      = true;
+      nextBtn.style.opacity = '0.5';
+      nextBtn.textContent   = 'Advance Round';
+      if (status) status.textContent =
+        'Submit damage on the Damage Entry tab first.';
+      return;
+    }
+
+    nextBtn.disabled      = false;
+    nextBtn.style.opacity = '1';
+    nextBtn.textContent   = 'Advance Round';
+    if (status) status.textContent =
+      'Ready to advance to the next round.';
+  }
 }
 
 function advanceRound() {
@@ -1477,15 +1532,16 @@ function advanceRound() {
         return;
       }
 
-      return update(
-        ref(db, `skillrealms/sessions/${sessionId}/meta`),
-        {
-          currentRound: nextRound,
-          shootTargets:          [],
-          shootTargetsPublished: false,
-          lastUpdated:           Date.now()
-        }
-      ).then(() => {
+        return update(
+          ref(db, `skillrealms/sessions/${sessionId}/meta`),
+          {
+            currentRound:          nextRound,
+            currentPhase:          'Phase1',
+            shootTargets:          [],
+            shootTargetsPublished: false,
+            lastUpdated:           Date.now()
+          }
+        ).then(() => {
         // Reset cooperate flags for all teams
         const teamUpdates = {};
         _teams.forEach(t => {
@@ -1614,6 +1670,66 @@ function applyHealthAdjustment() {
     })
     .catch(err =>
       alert('Error adjusting Health: ' + err.message)
+    );
+}
+
+function navigatePhase(direction) {
+  const { _db: db, _ref: ref, _get: get, _update: update } =
+    window;
+  const sessionId = window._activeSessionId;
+
+  get(ref(db, `skillrealms/sessions/${sessionId}/meta`))
+    .then(snapshot => {
+      if (!snapshot.exists()) return;
+      const meta = snapshot.val();
+      const phase = meta.currentPhase || 'Phase1';
+
+      if (direction === 'back') {
+        const prevPhase = phase === 'Phase3'
+          ? 'Phase2'
+          : 'Phase1';
+
+        return update(
+          ref(db,
+            `skillrealms/sessions/${sessionId}/meta`),
+          {
+            currentPhase: prevPhase,
+            lastUpdated:  Date.now()
+          }
+        );
+      }
+
+      if (direction === 'next') {
+        if (phase === 'Phase1') {
+          return update(
+            ref(db,
+              `skillrealms/sessions/${sessionId}/meta`),
+            {
+              currentPhase: 'Phase2',
+              lastUpdated:  Date.now()
+            }
+          );
+        }
+
+        if (phase === 'Phase2') {
+          return update(
+            ref(db,
+              `skillrealms/sessions/${sessionId}/meta`),
+            {
+              currentPhase: 'Phase3',
+              lastUpdated:  Date.now()
+            }
+          );
+        }
+
+        if (phase === 'Phase3') {
+          // Advance round
+          advanceRound();
+        }
+      }
+    })
+    .catch(err =>
+      alert('Error changing phase: ' + err.message)
     );
 }
 
