@@ -577,11 +577,11 @@ input:disabled {
 }
 
 .display-preview-wrapper iframe {
-  width: 1920px;
-  height: 1080px;
+  width: 1280px;
+  height: 720px;
   border: none;
   transform-origin: top left;
-  transform: scale(0.21875);
+  transform: scale(0.328125);
   pointer-events: none;
 }
 

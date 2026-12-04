@@ -36,8 +36,8 @@
     }
 
     html, body {
-      width: 1920px;
-      height: 1080px;
+      width: 100vw;
+      height: 100vh;
       overflow: hidden;
       background: var(--deep-purple);
       font-family: 'Inter', sans-serif;
@@ -46,13 +46,15 @@
 
     /* --- Layout --- */
     .display-root {
-      width: 1920px;
-      height: 1080px;
+      width: 100vw;
+      height: 100vh;
       display: grid;
       grid-template-columns: 520px 1fr;
       grid-template-rows: 1fr;
       position: relative;
+      overflow: hidden;
     }
+
 
     /* --- Left Panel --- */
     .left-panel {
@@ -170,14 +172,15 @@
     .phase-heading {
       font-family: 'Fraunces', serif;
       font-weight: 700;
-      font-size: 72px;
+      font-size: 42px;
       color: var(--white);
       line-height: 1.1;
+      margin-bottom: 8px;
     }
 
     .phase-body {
       font-family: 'Inter', sans-serif;
-      font-size: 28px;
+      font-size: 20px;
       color: var(--off-white);
       line-height: 1.5;
       max-width: 800px;
