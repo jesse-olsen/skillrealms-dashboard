@@ -803,8 +803,14 @@ input:disabled {
 .battle-info-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto auto;
   gap: 1rem;
+  align-items: start;
+}
+
+.battle-session-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
 }
 
 .battle-health-cell {

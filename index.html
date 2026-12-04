@@ -273,16 +273,23 @@
           <!-- Session info bar -->
           <div class="card mb-2">
             <div class="battle-info-grid">
-              <div>
+              <div class="battle-session-cell">
                 <span class="label">Session</span>
                 <span class="body-text"
                   id="battle-session-name">—</span>
+                <span class="label mt-1">Current Round</span>
+                <span class="stat-value"
+                  id="battle-round-display">—</span>
               </div>
               <div class="battle-health-cell">
                 <span class="label">Khaos Health</span>
                 <div class="flex align-center gap-1">
                   <span class="stat-value"
                     id="battle-khaos-health-large">—</span>
+                  <span class="stat-value stage-label"
+                    id="battle-visual-stage">—</span>
+                </div>
+                <div class="flex align-center gap-1 mt-1">
                   <input type="number"
                     id="input-health-adjustment"
                     placeholder="Adjust"
@@ -294,16 +301,6 @@
                 </div>
                 <p class="body-text muted mt-1"
                   id="battle-health-status"></p>
-              </div>
-              <div>
-                <span class="label">Current Round</span>
-                <span class="stat-value"
-                  id="battle-round-display">—</span>
-              </div>
-              <div>
-                <span class="label">Visual Stage</span>
-                <span class="stat-value stage-label"
-                  id="battle-visual-stage">—</span>
               </div>
             </div>
           </div>
