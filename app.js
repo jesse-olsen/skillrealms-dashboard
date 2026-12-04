@@ -1231,12 +1231,15 @@ function undoSubmission() {
         restoredHealth, meta.khaosMaxHealth
       );
 
+      const totalDamageThisRound = totalDamage;
+
       return update(
         ref(db, `skillrealms/sessions/${sessionId}/meta`),
         {
-          khaosCurrentHealth: restoredHealth,
-          khaosVisualStage:   restoredStage,
-          lastUpdated:        Date.now()
+          khaosCurrentHealth:  newHealth,
+          khaosVisualStage:    newStage,
+          currentRoundDamage:  totalDamageThisRound,
+          lastUpdated:         Date.now()
         }
       ).then(() => {
         const roundUpdates = {};

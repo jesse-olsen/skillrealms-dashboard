@@ -539,6 +539,15 @@
           </div>
         </div>
 
+        <div id="round-damage-area"
+          style="display:none;">
+          <div class="khaos-health-label">
+            Total Damage This Round
+          </div>
+          <div class="khaos-health-value"
+            id="round-damage-value">0</div>
+        </div>
+
         <div class="targets-area">
           <div class="last-targets-heading"
             id="last-targets-heading"
@@ -609,6 +618,10 @@
         updateHealthVisibility(
           data.showKhaosHealth || false
         );
+        updateRoundDamageVisibility(
+          data.showRoundDamage || false,
+          undefined
+        );
       });
 
       // Ensure all data renders after DOM and Firebase
@@ -623,9 +636,13 @@
             'Defeat Khaos.',
             'Ensure everyone ends the game conscious.'
           ]);
-          updateHealthVisibility(
-            data.showKhaosHealth || false
-          );
+        updateHealthVisibility(
+          data.showKhaosHealth || false
+        );
+        updateRoundDamageVisibility(
+          data.showRoundDamage || false,
+          undefined
+        );
         });
 
         get(ref(db,
@@ -657,6 +674,10 @@
           updateHealthBar(
             meta.khaosCurrentHealth,
             meta.khaosMaxHealth
+          );
+          updateRoundDamageVisibility(
+            meta.showRoundDamage || false,
+            meta.currentRoundDamage || 0
           );
         }
       );
@@ -868,6 +889,19 @@
       if (area) area.style.display =
         show ? 'flex' : 'none';
     }
+
+    function updateRoundDamageVisibility(show, damage) {
+      const area =
+        document.getElementById('round-damage-area');
+      if (!area) return;
+      area.style.display = show ? 'block' : 'none';
+      if (show && damage !== undefined) {
+        const val =
+          document.getElementById('round-damage-value');
+        if (val) val.textContent = damage;
+      }
+    }
+
 
     // Store current targets for inline re-render
     let _currentTargets = [];
