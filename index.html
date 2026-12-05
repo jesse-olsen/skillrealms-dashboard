@@ -756,37 +756,30 @@
     }
 
     function loadUserRole(user) {
-      // Small delay to ensure auth token is attached
-      // to database connection before reading
+      const userPath = `users/${user.uid}`;
+      const userRef = ref(db, userPath);
+      let resolved = false;
+
+      onValue(userRef, (snapshot) => {
+        if (resolved) return;
+        resolved = true;
+        const userData = snapshot.exists()
+          ? snapshot.val() : {};
+        const role = userData.role || 'assistant';
+        showDashboard(user, role);
+      }, (err) => {
+        if (resolved) return;
+        resolved = true;
+        showDashboard(user, 'assistant');
+      });
+
+      // Fallback in case onValue never fires
       setTimeout(() => {
-        const userPath = `users/${user.uid}`;
-        console.log('[Auth] Reading role from path:', userPath);
-        console.log('[Auth] User UID:', user.uid);
-        console.log('[Auth] DB instance:', db ? 'present' : 'MISSING');
-
-        const userRef = ref(db, userPath);
-        console.log('[Auth] ref path:', userRef.toString());
-        console.log('[Auth] ref key:', userRef.key);
-
-        get(userRef)
-          .then(snapshot => {
-            console.log('[Auth] Snapshot exists:', snapshot.exists());
-            console.log('[Auth] Snapshot val:', snapshot.val());
-            console.log('[Auth] Snapshot key:', snapshot.key);
-            console.log('[Auth] Snapshot ref:', snapshot.ref.toString());
-            console.log('[Auth] Snapshot size:', snapshot.size);
-            console.log('[Auth] Snapshot toJSON:', JSON.stringify(snapshot.toJSON()));
-            const userData = snapshot.exists()
-              ? snapshot.val() : {};
-            const role = userData.role || 'assistant';
-            console.log('[Auth] Role resolved to:', role);
-            showDashboard(user, role);
-          })
-          .catch((err) => {
-            console.error('[Auth] Role read error:', err);
-            showDashboard(user, 'assistant');
-          });
-      }, 500);
+        if (!resolved) {
+          resolved = true;
+          showDashboard(user, 'assistant');
+        }
+      }, 5000);
     }
 
     onAuthStateChanged(auth, (user) => {
