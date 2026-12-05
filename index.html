@@ -738,7 +738,7 @@
     waitForAppReady(() => {
       onAuthStateChanged(auth, (user) => {
         if (user) {
-          get(ref(db, `users/${user.uid}`))
+          get(window._ref(window._db, `users/${user.uid}`))
             .then(snapshot => {
               const userData = snapshot.exists()
                 ? snapshot.val() : {};
