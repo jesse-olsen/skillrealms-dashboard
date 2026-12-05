@@ -686,7 +686,9 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const db  = getDatabase(app);
+    const db  = getDatabase(app,
+      "https://skillrealms-dashboard-default-rtdb.asia-southeast1.firebasedatabase.app"
+    );
 
     const testRef = ref(db, "skillrealms/connectionTest");
     set(testRef, { status: "connected", timestamp: Date.now() })
