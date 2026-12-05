@@ -754,20 +754,20 @@
     }
 
     function loadUserRole(user) {
-      const dbRef      = window._ref || ref;
-      const dbGet      = window._get || get;
-      const database   = window._db  || db;
-
-      dbGet(dbRef(database, `users/${user.uid}`))
-        .then(snapshot => {
-          const userData = snapshot.exists()
-            ? snapshot.val() : {};
-          const role = userData.role || 'assistant';
-          showDashboard(user, role);
-        })
-        .catch(() => {
-          showDashboard(user, 'assistant');
-        });
+      // Small delay to ensure auth token is attached
+      // to database connection before reading
+      setTimeout(() => {
+        get(ref(db, `users/${user.uid}`))
+          .then(snapshot => {
+            const userData = snapshot.exists()
+              ? snapshot.val() : {};
+            const role = userData.role || 'assistant';
+            showDashboard(user, role);
+          })
+          .catch(() => {
+            showDashboard(user, 'assistant');
+          });
+      }, 500);
     }
 
     onAuthStateChanged(auth, (user) => {
