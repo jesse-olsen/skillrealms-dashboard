@@ -76,9 +76,39 @@
       flex-shrink: 0;
     }
 
+    .display-logo-wrap {
+      position: relative;
+      display: inline-block;
+      overflow: hidden;
+    }
+
     .display-logo {
       width: min(30vw, 280px);
       height: auto;
+      display: block;
+      animation: logo-shine 8s ease-in-out infinite 3s;
+      will-change: filter;
+    }
+
+    @keyframes logo-shine {
+      0%,  75% {
+        filter: brightness(1)
+                drop-shadow(0 0 0px rgba(88,189,201,0)); }
+      80%  {
+        filter: brightness(1.25)
+                drop-shadow(0 0 6px rgba(88,189,201,0.4)); }
+      85%  {
+        filter: brightness(1)
+                drop-shadow(0 0 2px rgba(88,189,201,0.15)); }
+      88%  {
+        filter: brightness(1.15)
+                drop-shadow(0 0 4px rgba(88,189,201,0.3)); }
+      93%  {
+        filter: brightness(1)
+                drop-shadow(0 0 0px rgba(88,189,201,0)); }
+      100% {
+        filter: brightness(1)
+                drop-shadow(0 0 0px rgba(88,189,201,0)); }
     }
 
     /* --- Goals --- */
@@ -243,12 +273,21 @@
       font-size: 2.5vw;
       color: var(--white);
       letter-spacing: 0.05em;
+      animation: khaos-pulse 4s ease-in-out infinite;
+      will-change: transform, color;
+      display: inline-block;
     }
 
     .khaos-name-sub {
-      font-size: 1vw;
+      font-size: 1.4vw;
       color: var(--pink);
-      white-space: nowrap;
+      white-space: normal;
+      word-break: keep-all;
+      text-align: center;
+      line-height: 1.1;
+      animation: subtitle-glitch 8s linear infinite 2s;
+      will-change: transform, opacity;
+      display: inline-block;
     }
 
     .khaos-stage-label {
@@ -272,10 +311,28 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-top: 1px solid rgba(131, 109, 177, 0.4);
-      padding-top: 1.5vh;
       gap: 2vw;
       flex-shrink: 0;
+      padding-top: 1.5vh;
+      margin-top: 1vh;
+      position: relative;
+    }
+
+    .bottom-bar::before {
+      content: '';
+      position: absolute;
+      top: -4vh;
+      left: -3vw;
+      right: -3vw;
+      bottom: -3vh;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(68, 46, 137, 0.6) 40%,
+        rgba(68, 46, 137, 0.8) 100%
+      );
+      z-index: -1;
+      pointer-events: none;
     }
 
     .khaos-health-display {
@@ -383,75 +440,170 @@
     .deco-grid-pink {
       position: fixed;
       bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 50%;
+      left: -5%;
+      width: 110%;
+      height: 25%;
       background-image: url('grid-pink.png');
       background-size: cover;
       background-position: top center;
-      opacity: 0.12;
+      opacity: 0.35;
       pointer-events: none;
       z-index: 0;
+      transform-origin: 50% 0%;
+      animation: grid-drift 20s ease-in-out infinite;
+      will-change: transform;
     }
 
     .deco-grid-orange {
       display: none;
     }
 
+    /* --- Floating animations --- */
+    @keyframes khaos-pulse {
+      0%   { transform: scale(1);
+             color: var(--white); }
+      25%  { transform: scale(1.18);
+             color: var(--peach); }
+      50%  { transform: scale(1);
+             color: var(--magenta); }
+      75%  { transform: scale(1.18);
+             color: var(--pink); }
+      100% { transform: scale(1);
+             color: var(--white); }
+    }
+
+    @keyframes subtitle-glitch {
+      0%,  89% { transform: translate(0, 0);
+                 opacity: 1;
+                 clip-path: none; }
+      90%       { transform: translate(-3px, 0);
+                 opacity: 0.8;
+                 clip-path: inset(20% 0 60% 0); }
+      91%       { transform: translate(3px, 0);
+                 opacity: 0.9;
+                 clip-path: inset(60% 0 20% 0); }
+      92%       { transform: translate(-2px, 1px);
+                 opacity: 0.7;
+                 clip-path: inset(40% 0 40% 0); }
+      93%       { transform: translate(0, 0);
+                 opacity: 1;
+                 clip-path: none; }
+      95%       { transform: translate(2px, -1px);
+                 opacity: 0.85;
+                 clip-path: inset(10% 0 70% 0); }
+      96%       { transform: translate(0, 0);
+                 opacity: 1;
+                 clip-path: none; }
+      100%      { transform: translate(0, 0);
+                 opacity: 1;
+                 clip-path: none; }
+    }
+
+    @keyframes grid-drift {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.55); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes spin-slow {
+      0%   { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes float-a {
+      0%   { transform: translate(0, 0); }
+      25%  { transform: translate(6px, -10px); }
+      50%  { transform: translate(-4px, -16px); }
+      75%  { transform: translate(-8px, -6px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    @keyframes float-b {
+      0%   { transform: translate(0, 0); }
+      25%  { transform: translate(-8px, -8px); }
+      50%  { transform: translate(4px, -14px); }
+      75%  { transform: translate(6px, -4px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    @keyframes float-c {
+      0%   { transform: translate(0, 0) rotate(0deg); }
+      25%  { transform: translate(5px, -12px) rotate(3deg); }
+      50%  { transform: translate(-6px, -18px) rotate(-2deg); }
+      75%  { transform: translate(-4px, -8px) rotate(1deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    @keyframes float-d {
+      0%   { transform: translate(0, 0); }
+      33%  { transform: translate(-10px, -12px); }
+      66%  { transform: translate(8px, -8px); }
+      100% { transform: translate(0, 0); }
+    }
+
     .deco-shape-circle {
       position: fixed;
-      bottom: -60px;
-      left: -60px;
-      width: 180px;
-      height: 180px;
+      bottom: -40px;
+      left: -40px;
+      width: 200px;
+      height: 200px;
       background-image: url('shape-circle-purple.png');
       background-size: contain;
       background-repeat: no-repeat;
-      opacity: 0.2;
+      opacity: 0.4;
       pointer-events: none;
       z-index: 0;
-    }
-
-    .deco-shape-triangle {
-      position: fixed;
-      top: -40px;
-      right: -40px;
-      width: 160px;
-      height: 160px;
-      background-image: url('shape-triangle-pink.png');
-      background-size: contain;
-      background-repeat: no-repeat;
-      opacity: 0.2;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .deco-shape-pentagon {
-      position: fixed;
-      bottom: 5%;
-      right: -40px;
-      width: 120px;
-      height: 120px;
-      background-image: url('shape-pentagon-teal.png');
-      background-size: contain;
-      background-repeat: no-repeat;
-      opacity: 0.15;
-      pointer-events: none;
-      z-index: 0;
+      animation: float-a 20s ease-in-out infinite;
+      will-change: transform;
     }
 
     .deco-shape-square {
       position: fixed;
       top: 40%;
       left: -30px;
-      width: 90px;
-      height: 90px;
+      width: 110px;
+      height: 110px;
       background-image: url('shape-square-orange.png');
       background-size: contain;
       background-repeat: no-repeat;
-      opacity: 0.12;
+      opacity: 0.25;
       pointer-events: none;
       z-index: 0;
+      animation: spin-slow 30s linear infinite;
+      will-change: transform;
+    }
+
+    /* Triangle and pentagon clustered top-right */
+    .deco-shape-triangle {
+      position: fixed;
+      top: -30px;
+      right: -30px;
+      width: 200px;
+      height: 200px;
+      background-image: url('shape-triangle-pink.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
+      animation: float-b 22s ease-in-out infinite 1s;
+      will-change: transform;
+    }
+
+    .deco-shape-pentagon {
+      position: fixed;
+      top: 60px;
+      right: 60px;
+      width: 160px;
+      height: 160px;
+      background-image: url('shape-pentagon-teal.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      opacity: 0.3;
+      pointer-events: none;
+      z-index: 0;
+      animation: float-c 18s ease-in-out infinite 2s;
+      will-change: transform;
     }
 
     .display-root {
@@ -478,9 +630,11 @@
     <div class="left-panel">
 
     <div class="logo-area">
-      <img src="logo-dark.png"
-        alt="SkillRealms"
-        class="display-logo" />
+      <div class="display-logo-wrap">
+        <img src="logo-dark.png"
+          alt="SkillRealms"
+          class="display-logo" />
+      </div>
     </div>
 
       <div class="goals-area">
@@ -516,7 +670,7 @@
           </div>
           <div class="khaos-image-label">
             <span class="khaos-name-main">Khaos</span>
-            <span class="khaos-name-sub">Multiversal&nbsp;Mecha&#8209;Dragon</span>
+            <span class="khaos-name-sub">Multiversal<br>Mecha&#8209;Dragon</span>
           </div>
         </div>
 

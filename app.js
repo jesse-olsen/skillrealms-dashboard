@@ -245,6 +245,34 @@ function loadSessions() {
           : `Round ${session.currentRound} of
              ${session.maxRounds}`;
 
+      const resumeBtn = session.gameStatus !== 'Finished'
+        ? `<button class="btn-primary btn-small"
+             onclick="resumeSession('${session.sessionId}')">
+             ${session.gameStatus === 'Setup'
+               ? 'Open Setup' : 'Resume'}
+           </button>`
+        : '';
+
+      const summaryBtn = session.gameStatus !== 'Setup'
+        ? `<button class="btn-secondary btn-small"
+             onclick="viewSummary('${session.sessionId}', this)">
+             View Summary
+           </button>`
+        : '';
+
+      const csvBtn = session.gameStatus !== 'Setup'
+        ? `<button class="btn-secondary btn-small"
+             onclick="downloadSessionCSV('${session.sessionId}')">
+             Download CSV
+           </button>`
+        : '';
+
+      const deleteBtn =
+        `<button class="btn-danger btn-small"
+           onclick="deleteSession('${session.sessionId}')">
+           Delete
+         </button>`;
+
       item.innerHTML = `
         <div class="session-item-info">
           <span class="session-item-name">
@@ -256,31 +284,10 @@ function loadSessions() {
           </span>
         </div>
         <div class="session-item-actions">
-          ${session.gameStatus === 'Finished'
-            ? ''
-            : `<button class="btn-primary btn-small"
-                 onclick="resumeSession('${session.sessionId}')">
-                 ${session.gameStatus === 'Setup'
-                   ? 'Open Setup' : 'Resume'}
-               </button>`
-          }
-          ${session.gameStatus !== 'Setup'
-            ? `<button class="btn-secondary btn-small"
-                 onclick="viewSummary(
-                   '${session.sessionId}', this)">
-                 View Summary
-               </button>
-               <button class="btn-secondary btn-small"
-                 onclick="downloadSessionCSV(
-                   '${session.sessionId}')">
-                 Download CSV
-               </button>
-            : ''
-          }
-          <button class="btn-danger btn-small"
-            onclick="deleteSession('${session.sessionId}')">
-            Delete
-          </button>
+          ${resumeBtn}
+          ${summaryBtn}
+          ${csvBtn}
+          ${deleteBtn}
         </div>
       `;
       container.appendChild(item);
