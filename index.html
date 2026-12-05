@@ -733,13 +733,24 @@
       window._currentUser = user;
       window._currentRole = role;
 
+      console.log('[Auth] showDashboard called, role:', role);
+
       const loginScreen =
         document.getElementById('login-screen');
-      if (loginScreen)
+      console.log('[Auth] loginScreen element:', loginScreen);
+      if (loginScreen) {
         loginScreen.classList.add('hidden');
+        console.log('[Auth] loginScreen classes after hide:',
+          loginScreen.className);
+      }
 
-      document.getElementById('app')
-        .classList.remove('hidden');
+      const appEl = document.getElementById('app');
+      console.log('[Auth] app element:', appEl);
+      if (appEl) {
+        appEl.classList.remove('hidden');
+        console.log('[Auth] app classes after show:',
+          appEl.className);
+      }
 
       if (typeof applyRoleRestrictions === 'function') {
         applyRoleRestrictions(role);
