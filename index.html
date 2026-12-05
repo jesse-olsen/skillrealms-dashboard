@@ -726,8 +726,16 @@
     window._browserLocalPersistence =
       browserLocalPersistence;
 
-    // Store auth state handler for use after DOM ready
-    window._initAuth = () => {
+    // Wait for DOM and app.js to be ready, then init auth
+    function waitForAppReady(callback) {
+      if (typeof applyRoleRestrictions === 'function') {
+        callback();
+      } else {
+        setTimeout(() => waitForAppReady(callback), 100);
+      }
+    }
+
+    waitForAppReady(() => {
       onAuthStateChanged(auth, (user) => {
         if (user) {
           get(ref(db, `users/${user.uid}`))
@@ -755,6 +763,11 @@
               if (savedSessionId) {
                 restoreSession(savedSessionId, savedTab);
               }
+            })
+            .catch(err => {
+              console.error(
+                'Error reading user role:', err
+              );
             });
         } else {
           window._currentUser = null;
@@ -767,7 +780,7 @@
             loginScreen.classList.remove('hidden');
         }
       });
-    };
+    });
 
   </script>
 
