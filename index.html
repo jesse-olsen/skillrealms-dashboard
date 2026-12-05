@@ -764,11 +764,18 @@
         console.log('[Auth] User UID:', user.uid);
         console.log('[Auth] DB instance:', db ? 'present' : 'MISSING');
 
-        get(ref(db, userPath))
+        const userRef = ref(db, userPath);
+        console.log('[Auth] ref path:', userRef.toString());
+        console.log('[Auth] ref key:', userRef.key);
+
+        get(userRef)
           .then(snapshot => {
             console.log('[Auth] Snapshot exists:', snapshot.exists());
             console.log('[Auth] Snapshot val:', snapshot.val());
             console.log('[Auth] Snapshot key:', snapshot.key);
+            console.log('[Auth] Snapshot ref:', snapshot.ref.toString());
+            console.log('[Auth] Snapshot size:', snapshot.size);
+            console.log('[Auth] Snapshot toJSON:', JSON.stringify(snapshot.toJSON()));
             const userData = snapshot.exists()
               ? snapshot.val() : {};
             const role = userData.role || 'assistant';
