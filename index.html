@@ -764,7 +764,8 @@
             const role = userData.role || 'assistant';
             showDashboard(user, role);
           })
-          .catch(() => {
+          .catch((err) => {
+            console.error('Role read error:', err);
             showDashboard(user, 'assistant');
           });
       }, 500);
