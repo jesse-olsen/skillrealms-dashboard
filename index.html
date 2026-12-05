@@ -757,14 +757,24 @@
       // Small delay to ensure auth token is attached
       // to database connection before reading
       setTimeout(() => {
-        get(ref(db, `users/${user.uid}`))
+        const userPath = `users/${user.uid}`;
+        console.log('[Auth] Reading role from path:', userPath);
+        console.log('[Auth] User UID:', user.uid);
+        console.log('[Auth] DB instance:', db ? 'present' : 'MISSING');
+
+        get(ref(db, userPath))
           .then(snapshot => {
+            console.log('[Auth] Snapshot exists:', snapshot.exists());
+            console.log('[Auth] Snapshot val:', snapshot.val());
+            console.log('[Auth] Snapshot key:', snapshot.key);
             const userData = snapshot.exists()
               ? snapshot.val() : {};
             const role = userData.role || 'assistant';
+            console.log('[Auth] Role resolved to:', role);
             showDashboard(user, role);
           })
-          .catch(() => {
+          .catch((err) => {
+            console.error('[Auth] Role read error:', err);
             showDashboard(user, 'assistant');
           });
       }, 500);
