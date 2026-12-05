@@ -757,29 +757,27 @@
 
     function loadUserRole(user) {
       const userPath = `users/${user.uid}`;
-      const userRef = ref(db, userPath);
-      let resolved = false;
+      console.log('[Auth] db.app.options.databaseURL:',
+        db.app.options.databaseURL);
 
-      onValue(userRef, (snapshot) => {
-        if (resolved) return;
-        resolved = true;
-        const userData = snapshot.exists()
-          ? snapshot.val() : {};
-        const role = userData.role || 'assistant';
-        showDashboard(user, role);
-      }, (err) => {
-        if (resolved) return;
-        resolved = true;
-        showDashboard(user, 'assistant');
-      });
+      // Use fetch directly against the REST API
+      // to bypass any SDK instance issues entirely
+      const restUrl =
+        `https://skillrealms-dashboard-default-rtdb.asia-southeast1.firebasedatabase.app/users/${user.uid}.json`;
 
-      // Fallback in case onValue never fires
-      setTimeout(() => {
-        if (!resolved) {
-          resolved = true;
+      user.getIdToken().then(token => {
+        return fetch(`${restUrl}?auth=${token}`);
+      }).then(response => response.json())
+        .then(data => {
+          console.log('[Auth] REST response:', data);
+          const role = (data && data.role) ? data.role : 'assistant';
+          console.log('[Auth] Role resolved to:', role);
+          showDashboard(user, role);
+        })
+        .catch(err => {
+          console.error('[Auth] REST error:', err);
           showDashboard(user, 'assistant');
-        }
-      }, 5000);
+        });
     }
 
     onAuthStateChanged(auth, (user) => {
