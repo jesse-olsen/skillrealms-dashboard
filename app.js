@@ -7,6 +7,16 @@
 // ============================================================
 
 document.addEventListener('DOMContentLoaded', () => {
+  // Wire up login buttons
+  const loginEmailBtn =
+    document.getElementById('btn-login-email');
+  if (loginEmailBtn)
+    loginEmailBtn.addEventListener('click', loginWithEmail);
+
+  const loginGoogleBtn =
+    document.getElementById('btn-login-google');
+  if (loginGoogleBtn)
+    loginGoogleBtn.addEventListener('click', loginWithGoogle);
   const tabButtons = document.querySelectorAll('.tab-btn');
   const tabPanels  = document.querySelectorAll('.tab-panel');
 
@@ -3328,6 +3338,274 @@ function renderDisplayTargets(current, last) {
       </div>`;
     }).join('');
   }
+}
+
+// ============================================================
+// AUTHENTICATION
+// ============================================================
+
+function loginWithEmail() {
+  const email    =
+    document.getElementById('login-email').value.trim();
+  const password =
+    document.getElementById('login-password').value;
+  const remember =
+    document.getElementById('login-remember').checked;
+
+  if (!email || !password) {
+    showLoginError('Please enter your email and password.');
+    return;
+  }
+
+  const auth = window._auth;
+  const setPersistence = window._setPersistence;
+  const browserLocalPersistence =
+    window._browserLocalPersistence;
+  const signInWithEmailAndPassword =
+    window._signInWithEmailAndPassword;
+
+  const persistence = remember
+    ? browserLocalPersistence
+    : { type: 'SESSION' };
+
+  setPersistence(auth, persistence)
+    .then(() =>
+      signInWithEmailAndPassword(auth, email, password)
+    )
+    .catch(err => {
+      showLoginError(getAuthErrorMessage(err.code));
+    });
+}
+
+function loginWithGoogle() {
+  const auth            = window._auth;
+  const provider        = window._provider;
+  const signInWithPopup = window._signInWithPopup;
+  const setPersistence  = window._setPersistence;
+  const browserLocalPersistence =
+    window._browserLocalPersistence;
+  const remember =
+    document.getElementById('login-remember').checked;
+
+  const persistence = remember
+    ? browserLocalPersistence
+    : { type: 'SESSION' };
+
+  setPersistence(auth, persistence)
+    .then(() => signInWithPopup(auth, provider))
+    .then(result => {
+      // Check if this Google account exists in our
+      // users node — if not, create it as assistant
+      const user = result.user;
+      const { _db: db, _ref: ref,
+              _get: get, _set: set } = window;
+
+      get(ref(db, `users/${user.uid}`))
+        .then(snapshot => {
+          if (!snapshot.exists()) {
+            set(ref(db, `users/${user.uid}`), {
+              role:  'assistant',
+              email: user.email
+            });
+          }
+        });
+    })
+    .catch(err => {
+      showLoginError(getAuthErrorMessage(err.code));
+    });
+}
+
+function signOutUser() {
+  if (!confirm('Sign out?')) return;
+
+  const auth    = window._auth;
+  const signOut = window._signOut;
+
+  signOut(auth).then(() => {
+    localStorage.removeItem('activeSessionId');
+    localStorage.removeItem('activeTab');
+    window._activeSessionId     = null;
+    window._activeSessionStatus = null;
+    window._currentUser         = null;
+    window._currentRole         = null;
+  }).catch(err =>
+    alert('Error signing out: ' + err.message)
+  );
+}
+
+function showLoginError(message) {
+  const el = document.getElementById('login-error');
+  if (!el) return;
+  el.textContent = message;
+  el.classList.remove('hidden');
+}
+
+function getAuthErrorMessage(code) {
+  switch (code) {
+    case 'auth/invalid-email':
+      return 'Invalid email address.';
+    case 'auth/user-not-found':
+      return 'No account found with this email.';
+    case 'auth/wrong-password':
+      return 'Incorrect password.';
+    case 'auth/too-many-requests':
+      return 'Too many attempts. Please try again later.';
+    case 'auth/popup-closed-by-user':
+      return 'Sign-in popup was closed.';
+    default:
+      return 'Sign-in failed. Please try again.';
+  }
+}
+
+function applyRoleRestrictions(role) {
+  const isGM = role === 'gm';
+
+  // Show or hide Manage Users button
+  const manageUsersBtn =
+    document.getElementById('btn-manage-users');
+  if (manageUsersBtn)
+    manageUsersBtn.style.display =
+      isGM ? 'inline-block' : 'none';
+
+  // Show or hide New Session and Delete buttons
+  const newSessionBtn =
+    document.getElementById('btn-new-session');
+  if (newSessionBtn)
+    newSessionBtn.style.display =
+      isGM ? 'inline-block' : 'none';
+
+  const downloadAllBtn =
+    document.getElementById('btn-download-all-csv');
+  if (downloadAllBtn)
+    downloadAllBtn.style.display =
+      isGM ? 'inline-block' : 'none';
+
+  // Hide tabs that assistants cannot access
+  if (!isGM) {
+    const restrictedTabs =
+      ['setup', 'battle', 'display'];
+    restrictedTabs.forEach(tabName => {
+      const btn = document.querySelector(
+        `.tab-btn[data-tab="${tabName}"]`
+      );
+      if (btn) btn.style.display = 'none';
+    });
+
+    // Switch to damage tab
+    switchTab('damage');
+  }
+}
+
+// ============================================================
+// USER MANAGEMENT
+// ============================================================
+
+function openUserMgmtModal() {
+  const { _db: db, _ref: ref, _get: get } = window;
+
+  get(ref(db, 'users'))
+    .then(snapshot => {
+      const content =
+        document.getElementById('user-mgmt-content');
+      if (!snapshot.exists()) {
+        content.innerHTML =
+          '<p class="body-text muted">No users found.</p>';
+        document.getElementById('user-mgmt-modal')
+          .classList.remove('hidden');
+        return;
+      }
+
+      const users = [];
+      snapshot.forEach(child => {
+        users.push({
+          uid:   child.key,
+          ...child.val()
+        });
+      });
+
+      content.innerHTML = `
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${users.map(u => `
+              <tr>
+                <td>${escapeHtml(u.email || '—')}</td>
+                <td>
+                  <span class="label">
+                    ${u.role || 'assistant'}
+                  </span>
+                </td>
+                <td>
+                  ${u.uid === window._currentUser.uid
+                    ? '<span class="body-text muted">You</span>'
+                    : u.role === 'gm'
+                      ? `<button class="btn-secondary btn-small"
+                           onclick="setUserRole(
+                             '${u.uid}', 'assistant')">
+                           Demote to Assistant
+                         </button>`
+                      : `<button class="btn-primary btn-small"
+                           onclick="setUserRole(
+                             '${u.uid}', 'gm')">
+                           Promote to GM
+                         </button>`
+                  }
+                  ${u.uid !== window._currentUser.uid
+                    ? `<button class="btn-danger btn-small"
+                         onclick="deleteUser('${u.uid}')">
+                         Delete
+                       </button>`
+                    : ''
+                  }
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById('user-mgmt-modal')
+        .classList.remove('hidden');
+    })
+    .catch(err =>
+      alert('Error loading users: ' + err.message)
+    );
+}
+
+function closeUserMgmtModal() {
+  document.getElementById('user-mgmt-modal')
+    .classList.add('hidden');
+}
+
+function setUserRole(uid, role) {
+  const { _db: db, _ref: ref, _update: update } = window;
+
+  update(ref(db, `users/${uid}`), { role })
+    .then(() => openUserMgmtModal())
+    .catch(err =>
+      alert('Error updating role: ' + err.message)
+    );
+}
+
+function deleteUser(uid) {
+  if (!confirm(
+    'Delete this user? They will no longer be able ' +
+    'to sign in.'
+  )) return;
+
+  const { _db: db, _ref: ref, _remove: remove } = window;
+
+  remove(ref(db, `users/${uid}`))
+    .then(() => openUserMgmtModal())
+    .catch(err =>
+      alert('Error deleting user: ' + err.message)
+    );
 }
 
 // ============================================================
