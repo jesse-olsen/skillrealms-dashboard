@@ -727,59 +727,72 @@
       browserLocalPersistence;
 
     // Wait for DOM and app.js to be ready, then init auth
-    function waitForAppReady(callback) {
+    function showDashboard(user, role) {
+      window._currentUser = user;
+      window._currentRole = role;
+
+      const loginScreen =
+        document.getElementById('login-screen');
+      if (loginScreen)
+        loginScreen.classList.add('hidden');
+
+      document.getElementById('app')
+        .classList.remove('hidden');
+
       if (typeof applyRoleRestrictions === 'function') {
-        callback();
-      } else {
-        setTimeout(() => waitForAppReady(callback), 100);
+        applyRoleRestrictions(role);
+      }
+
+      const savedSessionId =
+        localStorage.getItem('activeSessionId');
+      const savedTab =
+        localStorage.getItem('activeTab');
+      if (savedSessionId &&
+          typeof restoreSession === 'function') {
+        restoreSession(savedSessionId, savedTab);
       }
     }
 
-    waitForAppReady(() => {
-      onAuthStateChanged(auth, (user) => {
-        if (user) {
-          get(window._ref(window._db, `users/${user.uid}`))
-            .then(snapshot => {
-              const userData = snapshot.exists()
-                ? snapshot.val() : {};
-              const role = userData.role || 'assistant';
-              window._currentUser = user;
-              window._currentRole = role;
+    function loadUserRole(user) {
+      const dbRef      = window._ref || ref;
+      const dbGet      = window._get || get;
+      const database   = window._db  || db;
 
-              const loginScreen =
-                document.getElementById('login-screen');
-              if (loginScreen)
-                loginScreen.classList.add('hidden');
+      dbGet(dbRef(database, `users/${user.uid}`))
+        .then(snapshot => {
+          const userData = snapshot.exists()
+            ? snapshot.val() : {};
+          const role = userData.role || 'assistant';
+          showDashboard(user, role);
+        })
+        .catch(() => {
+          showDashboard(user, 'assistant');
+        });
+    }
 
-              document.getElementById('app')
-                .classList.remove('hidden');
-
-              applyRoleRestrictions(role);
-
-              const savedSessionId =
-                localStorage.getItem('activeSessionId');
-              const savedTab =
-                localStorage.getItem('activeTab');
-              if (savedSessionId) {
-                restoreSession(savedSessionId, savedTab);
-              }
-            })
-            .catch(err => {
-              console.error(
-                'Error reading user role:', err
-              );
-            });
-        } else {
-          window._currentUser = null;
-          window._currentRole = null;
-          document.getElementById('app')
-            .classList.add('hidden');
-          const loginScreen =
-            document.getElementById('login-screen');
-          if (loginScreen)
-            loginScreen.classList.remove('hidden');
-        }
-      });
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        const waitAndLoad = (attempts) => {
+          if (typeof applyRoleRestrictions ===
+              'function') {
+            loadUserRole(user);
+          } else if (attempts > 0) {
+            setTimeout(
+              () => waitAndLoad(attempts - 1), 150
+            );
+          }
+        };
+        waitAndLoad(20);
+      } else {
+        window._currentUser = null;
+        window._currentRole = null;
+        document.getElementById('app')
+          .classList.add('hidden');
+        const loginScreen =
+          document.getElementById('login-screen');
+        if (loginScreen)
+          loginScreen.classList.remove('hidden');
+      }
     });
 
   </script>
