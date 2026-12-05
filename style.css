@@ -990,6 +990,10 @@ input:disabled {
   padding: 2rem;
 }
 
+#login-screen.hidden {
+  display: none !important;
+}
+
 .login-box {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--purple);
