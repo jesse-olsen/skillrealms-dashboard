@@ -767,14 +767,10 @@
     }
 
     function loadUserRole(user) {
-      const userPath = `users/${user.uid}`;
-      console.log('[Auth] db.app.options.databaseURL:',
-        db.app.options.databaseURL);
+      const userPath = `skillrealms/users/${user.uid}`;
 
-      // Use fetch directly against the REST API
-      // to bypass any SDK instance issues entirely
       const restUrl =
-        `https://skillrealms-dashboard-default-rtdb.asia-southeast1.firebasedatabase.app/users/${user.uid}.json`;
+        `https://skillrealms-dashboard-default-rtdb.asia-southeast1.firebasedatabase.app/skillrealms/users/${user.uid}.json`;
 
       user.getIdToken().then(token => {
         return fetch(`${restUrl}?auth=${token}`);
