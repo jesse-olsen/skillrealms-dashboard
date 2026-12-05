@@ -726,52 +726,48 @@
     window._browserLocalPersistence =
       browserLocalPersistence;
 
-    // Auth state listener
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        // User is signed in — check their role
-        get(ref(db, `users/${user.uid}`))
-          .then(snapshot => {
-            const userData = snapshot.exists()
-              ? snapshot.val() : {};
-            const role = userData.role || 'assistant';
-            window._currentUser = user;
-            window._currentRole = role;
+    // Store auth state handler for use after DOM ready
+    window._initAuth = () => {
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          get(ref(db, `users/${user.uid}`))
+            .then(snapshot => {
+              const userData = snapshot.exists()
+                ? snapshot.val() : {};
+              const role = userData.role || 'assistant';
+              window._currentUser = user;
+              window._currentRole = role;
 
-            // Hide login screen
-            const loginScreen =
-              document.getElementById('login-screen');
-            if (loginScreen)
-              loginScreen.classList.add('hidden');
+              const loginScreen =
+                document.getElementById('login-screen');
+              if (loginScreen)
+                loginScreen.classList.add('hidden');
 
-            // Show app
-            document.getElementById('app')
-              .classList.remove('hidden');
+              document.getElementById('app')
+                .classList.remove('hidden');
 
-            // Apply role restrictions
-            applyRoleRestrictions(role);
+              applyRoleRestrictions(role);
 
-            // Restore session if saved
-            const savedSessionId =
-              localStorage.getItem('activeSessionId');
-            const savedTab =
-              localStorage.getItem('activeTab');
-            if (savedSessionId) {
-              restoreSession(savedSessionId, savedTab);
-            }
-          });
-      } else {
-        // User is signed out — show login screen
-        window._currentUser = null;
-        window._currentRole = null;
-        document.getElementById('app')
-          .classList.add('hidden');
-        const loginScreen =
-          document.getElementById('login-screen');
-        if (loginScreen)
-          loginScreen.classList.remove('hidden');
-      }
-    });
+              const savedSessionId =
+                localStorage.getItem('activeSessionId');
+              const savedTab =
+                localStorage.getItem('activeTab');
+              if (savedSessionId) {
+                restoreSession(savedSessionId, savedTab);
+              }
+            });
+        } else {
+          window._currentUser = null;
+          window._currentRole = null;
+          document.getElementById('app')
+            .classList.add('hidden');
+          const loginScreen =
+            document.getElementById('login-screen');
+          if (loginScreen)
+            loginScreen.classList.remove('hidden');
+        }
+      });
+    };
 
   </script>
 

@@ -89,6 +89,10 @@ document.addEventListener('DOMContentLoaded', () => {
     publishBtn.addEventListener('click', publishDisplay);
 
   loadSessions();
+
+  // Initialise auth state listener now that DOM is ready
+  if (window._initAuth) window._initAuth();
+
   // Close modal on Escape key
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
