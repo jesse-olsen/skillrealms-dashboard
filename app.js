@@ -3545,9 +3545,9 @@ function applyRoleRestrictions(role) {
           </button>
         </div>
       `;
+      document.body.appendChild(holdingScreen);
       document.getElementById('btn-holding-sign-out')
         .addEventListener('click', signOutUser);
-      document.body.appendChild(holdingScreen);
     }
     holdingScreen.classList.remove('hidden');
     return;
