@@ -541,6 +541,22 @@
       100% { transform: translate(0, 0); }
     }
 
+    .deco-shape-circle {
+      position: fixed;
+      bottom: -2vw;
+      left: -2vw;
+      width: 12.5vw;
+      height: 12.5vw;
+      background-image: url('shape-circle-purple.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      opacity: 0.4;
+      pointer-events: none;
+      z-index: 0;
+      animation: float-a 20s ease-in-out infinite;
+      will-change: transform;
+    }
+
     .deco-shape-square {
       position: fixed;
       top: 40%;
