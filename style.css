@@ -85,6 +85,11 @@ h3 { font-size: 1.2rem; margin-bottom: 0.75rem; }
   padding: 1.5rem 0 1rem;
   border-bottom: 1px solid var(--purple);
   margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
 .app-header-left {
