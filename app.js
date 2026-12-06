@@ -2209,9 +2209,25 @@ function updateAdvanceRoundButton(meta) {
   }
 
   if (phase === 'Phase2') {
+    if (!_damageSubmitted) {
+      nextBtn.disabled      = true;
+      nextBtn.style.opacity = '0.5';
+      nextBtn.textContent   = 'Send Khaos Attacks to Display';
+      if (status) status.textContent =
+        'Submit damage first.';
+      return;
+    }
+    if (_currentTargets.length === 0) {
+      nextBtn.disabled      = true;
+      nextBtn.style.opacity = '0.5';
+      nextBtn.textContent   = 'Send Khaos Attacks to Display';
+      if (status) status.textContent =
+        'Calculate targets first.';
+      return;
+    }
     nextBtn.disabled      = false;
     nextBtn.style.opacity = '1';
-    nextBtn.textContent   = 'Next: Khaos Attacks';
+    nextBtn.textContent   = 'Send Khaos Attacks to Display';
     if (status) status.textContent = '';
     return;
   }
@@ -2552,16 +2568,75 @@ function navigatePhase(direction) {
             );
             return;
           }
-          return update(
-            ref(db,
-              `skillrealms/sessions/${sessionId}/meta`),
-            {
-              currentPhase: 'Phase3',
-              lastUpdated:  Date.now()
-            }
-          ).then(() => {
-            return publishPhase('Phase3');
-          });
+
+          if (_currentTargets.length === 0) {
+            alert(
+              'No targets have been calculated yet. ' +
+              'Calculate targets first.'
+            );
+            return;
+          }
+
+          // Build target list for confirmation dialog
+          const targetNames = _currentTargets
+            .map(t => t.teamName)
+            .join(', ');
+
+          const confirmed = confirm(
+            'Send Khaos Attacks to the display?\n\n' +
+            'Shoot targets: ' + targetNames + '\n\n' +
+            'Press OK to send attacks and advance to ' +
+            'Phase 3. Press Cancel to go back and ' +
+            'adjust targets.'
+          );
+
+          if (!confirmed) return;
+
+          // Send targets to display and advance to Phase 3
+          const targetIds   =
+            _currentTargets.map(t => t.teamId);
+          const targetNamesArr =
+            _currentTargets.map(t => t.teamName);
+
+          return get(ref(db,
+            `skillrealms/sessions/${sessionId}/published`))
+            .then(snapshot => {
+              const existing = snapshot.exists()
+                ? snapshot.val() : {};
+              return update(
+                ref(db,
+                  `skillrealms/sessions/${sessionId}/published`),
+                {
+                  shootTargets:     targetIds,
+                  shootTargetNames: targetNamesArr
+                }
+              );
+            })
+            .then(() => {
+              // Mark targets as sent
+              const roundUpdates = {};
+              targetIds.forEach(teamId => {
+                roundUpdates[
+                  `skillrealms/sessions/${sessionId}/rounds/` +
+                  `${meta.currentRound}/${teamId}/wasTargeted`
+                ] = true;
+              });
+              return update(ref(db, '/'), roundUpdates);
+            })
+            .then(() =>
+              update(
+                ref(db,
+                  `skillrealms/sessions/${sessionId}/meta`),
+                {
+                  currentPhase: 'Phase3',
+                  lastUpdated:  Date.now()
+                }
+              )
+            )
+            .then(() => {
+              _targetsSentThisPhase = true;
+              return publishPhase('Phase3');
+            });
         }
 
         if (phase === 'Phase3') {
