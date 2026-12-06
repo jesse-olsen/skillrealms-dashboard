@@ -2227,51 +2227,16 @@ function updateAdvanceRoundButton(meta) {
     }
     nextBtn.disabled      = false;
     nextBtn.style.opacity = '1';
-    nextBtn.textContent   = 'Send Khaos Attacks to Display';
+    nextBtn.textContent   = 'Khaos Attacks';
     if (status) status.textContent = '';
     return;
   }
 
   if (phase === 'Phase3') {
-    // If targets already sent, show Next Round button
-    if (_targetsSentThisPhase) {
-      nextBtn.disabled      = false;
-      nextBtn.style.opacity = '1';
-      nextBtn.textContent   = 'Next Round';
-      if (status) status.textContent = '';
-      return;
-    }
-
-    if (isLastRound) {
-      nextBtn.disabled      = true;
-      nextBtn.style.opacity = '0.5';
-      nextBtn.textContent   = 'Maximum Rounds Reached';
-      if (status) status.textContent =
-        'Maximum rounds reached. Session complete.';
-      return;
-    }
-
-    if (!_damageSubmitted) {
-      nextBtn.disabled      = true;
-      nextBtn.style.opacity = '0.5';
-      nextBtn.textContent   = 'Send Attacks to Display';
-      if (status) status.textContent =
-        'Submit damage on the Damage Entry tab first.';
-      return;
-    }
-
-    if (_currentTargets.length === 0) {
-      nextBtn.disabled      = true;
-      nextBtn.style.opacity = '0.5';
-      nextBtn.textContent   = 'Send Attacks to Display';
-      if (status) status.textContent =
-        'Calculate targets first.';
-      return;
-    }
-
+    // Phase 3 — targets already sent, show Next Round
     nextBtn.disabled      = false;
     nextBtn.style.opacity = '1';
-    nextBtn.textContent   = 'Send Attacks to Display';
+    nextBtn.textContent   = 'Next Round';
     if (status) status.textContent = '';
   }
 }
