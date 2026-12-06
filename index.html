@@ -81,6 +81,21 @@
           class="dashboard-logo" />
         <p class="subheading">GM Dashboard</p>
       </div>
+      <div class="app-header-right">
+        <span class="signed-in-label"
+          id="signed-in-email"></span>
+        <button class="btn-secondary btn-small"
+          id="btn-manage-users"
+          onclick="openUserMgmtModal()"
+          style="display:none;">
+          Manage Users
+        </button>
+        <button class="btn-secondary btn-small"
+          id="btn-sign-out"
+          onclick="signOutUser()">
+          Sign Out
+        </button>
+      </div>
     </header>
 
     <nav class="tab-nav">
@@ -106,17 +121,6 @@
             <button class="btn-primary"
               id="btn-new-session">
               + New Session
-            </button>
-            <button class="btn-secondary btn-small"
-              id="btn-manage-users"
-              onclick="openUserMgmtModal()"
-              style="display:none;">
-              Manage Users
-            </button>
-            <button class="btn-secondary btn-small"
-              id="btn-sign-out"
-              onclick="signOutUser()">
-              Sign Out
             </button>
           </div>
         </div>

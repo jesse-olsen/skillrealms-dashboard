@@ -3461,6 +3461,14 @@ function getAuthErrorMessage(code) {
 function applyRoleRestrictions(role) {
   const isGM = role === 'gm';
 
+  // Show signed-in email in header
+  const emailLabel =
+    document.getElementById('signed-in-email');
+  if (emailLabel && window._currentUser) {
+    emailLabel.textContent =
+      window._currentUser.email || '';
+  }
+
   // Show or hide Manage Users button
   const manageUsersBtn =
     document.getElementById('btn-manage-users');
@@ -3468,7 +3476,7 @@ function applyRoleRestrictions(role) {
     manageUsersBtn.style.display =
       isGM ? 'inline-block' : 'none';
 
-  // Show or hide New Session and Delete buttons
+  // Show or hide New Session and Download All buttons
   const newSessionBtn =
     document.getElementById('btn-new-session');
   if (newSessionBtn)
