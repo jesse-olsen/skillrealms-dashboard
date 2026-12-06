@@ -2388,7 +2388,6 @@ function advanceRound() {
 }
 
 function applyHealthAdjustment() {
-function applyHealthAdjustment() {
   const input =
     document.getElementById('input-health-adjustment');
   const adjustment = parseInt(input.value);
