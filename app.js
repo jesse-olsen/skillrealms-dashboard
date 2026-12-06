@@ -3405,7 +3405,7 @@ function loginWithGoogle() {
     .then(() => signInWithPopup(auth, provider))
     .then(result => {
       // Check if this Google account exists in our
-      // users node — if not, create it as assistant
+      // users node — if not, create it as player
       const user = result.user;
       const { _db: db, _ref: ref,
               _get: get, _set: set } = window;
@@ -3414,7 +3414,7 @@ function loginWithGoogle() {
         .then(snapshot => {
           if (!snapshot.exists()) {
             set(ref(db, `skillrealms/users/${user.uid}`), {
-              role:  'assistant',
+              role:  'player',
               email: user.email
             });
           }
@@ -3468,7 +3468,11 @@ function getAuthErrorMessage(code) {
 }
 
 function applyRoleRestrictions(role) {
-  const isGM = role === 'gm';
+  const isCGM       = role === 'cgm';
+  const isGM        = role === 'gm';
+  const isAssistant = role === 'assistant';
+  const isPlayer    = role === 'player';
+  const hasFullAccess = isCGM || isGM;
 
   // Show signed-in email and role in header
   const emailLabel =
@@ -3481,7 +3485,10 @@ function applyRoleRestrictions(role) {
   const roleLabel =
     document.getElementById('signed-in-role');
   if (roleLabel) {
-    roleLabel.textContent = isGM ? 'GM' : 'Assistant';
+    if (isCGM)            roleLabel.textContent = 'Chief GM';
+    else if (isGM)        roleLabel.textContent = 'GM';
+    else if (isAssistant) roleLabel.textContent = 'Assistant';
+    else                  roleLabel.textContent = 'Player';
   }
 
   // Show or hide Manage Users button
@@ -3489,23 +3496,58 @@ function applyRoleRestrictions(role) {
     document.getElementById('btn-manage-users');
   if (manageUsersBtn)
     manageUsersBtn.style.display =
-      isGM ? 'inline-block' : 'none';
+      hasFullAccess ? 'inline-block' : 'none';
 
   // Show or hide New Session and Download All buttons
   const newSessionBtn =
     document.getElementById('btn-new-session');
   if (newSessionBtn)
     newSessionBtn.style.display =
-      isGM ? 'inline-block' : 'none';
+      hasFullAccess ? 'inline-block' : 'none';
 
   const downloadAllBtn =
     document.getElementById('btn-download-all-csv');
   if (downloadAllBtn)
     downloadAllBtn.style.display =
-      isGM ? 'inline-block' : 'none';
+      hasFullAccess ? 'inline-block' : 'none';
+
+  // Player — show holding screen, hide everything else
+  if (isPlayer) {
+    document.getElementById('app')
+      .classList.add('hidden');
+    document.getElementById('login-screen')
+      .classList.add('hidden');
+
+    let holdingScreen =
+      document.getElementById('holding-screen');
+    if (!holdingScreen) {
+      holdingScreen = document.createElement('div');
+      holdingScreen.id = 'holding-screen';
+      holdingScreen.className = 'holding-screen';
+      holdingScreen.innerHTML = `
+        <div class="holding-box">
+          <img src="logo-dark.png"
+            alt="SkillRealms"
+            class="login-logo" />
+          <h2>Access Pending</h2>
+          <p class="body-text mt-1">
+            Your account has been created successfully.
+            Contact your GM to be given access.
+          </p>
+          <button class="btn-header-filled mt-2"
+            onclick="signOutUser()">
+            Sign Out
+          </button>
+        </div>
+      `;
+      document.body.appendChild(holdingScreen);
+    }
+    holdingScreen.classList.remove('hidden');
+    return;
+  }
 
   // Hide tabs that assistants cannot access
-  if (!isGM) {
+  if (isAssistant) {
     const restrictedTabs =
       ['setup', 'battle', 'display'];
     restrictedTabs.forEach(tabName => {
@@ -3514,8 +3556,6 @@ function applyRoleRestrictions(role) {
       );
       if (btn) btn.style.display = 'none';
     });
-
-    // Switch to damage tab
     switchTab('damage');
   }
 }
@@ -3548,6 +3588,9 @@ function openUserMgmtModal() {
         });
       });
 
+      const currentRole = window._currentRole;
+      const isCGM = currentRole === 'cgm';
+
       content.innerHTML = `
         <table class="summary-table">
           <thead>
@@ -3558,39 +3601,106 @@ function openUserMgmtModal() {
             </tr>
           </thead>
           <tbody>
-            ${users.map(u => `
-              <tr>
-                <td>${escapeHtml(u.email || '—')}</td>
-                <td>
-                  <span class="label">
-                    ${u.role || 'assistant'}
-                  </span>
-                </td>
-                <td>
-                  ${u.uid === window._currentUser.uid
-                    ? '<span class="body-text muted">You</span>'
-                    : u.role === 'gm'
-                      ? `<button class="btn-secondary btn-small"
-                           onclick="setUserRole(
-                             '${u.uid}', 'assistant')">
-                           Demote to Assistant
-                         </button>`
-                      : `<button class="btn-primary btn-small"
-                           onclick="setUserRole(
-                             '${u.uid}', 'gm')">
-                           Promote to GM
-                         </button>`
-                  }
-                  ${u.uid !== window._currentUser.uid
-                    ? `<button class="btn-danger btn-small"
-                         onclick="deleteUser('${u.uid}')">
-                         Delete
-                       </button>`
-                    : ''
-                  }
-                </td>
-              </tr>
-            `).join('')}
+            ${users.map(u => {
+              const isMe =
+                u.uid === window._currentUser.uid;
+              const uRole = u.role || 'player';
+
+              // Build role label
+              const roleLabels = {
+                cgm:       'Chief GM',
+                gm:        'GM',
+                assistant: 'Assistant',
+                player:    'Player'
+              };
+              const roleDisplay =
+                roleLabels[uRole] || uRole;
+
+              // Build action buttons
+              let actions = '';
+
+              if (isMe) {
+                actions =
+                  '<span class="body-text muted">You</span>';
+              } else if (uRole === 'cgm') {
+                // Nobody can modify the CGM
+                actions =
+                  '<span class="body-text muted">—</span>';
+              } else if (isCGM) {
+                // CGM can do anything to anyone
+                if (uRole === 'gm') {
+                  actions += `
+                    <button class="btn-secondary btn-small"
+                      onclick="setUserRole(
+                        '${u.uid}', 'assistant')">
+                      Demote to Assistant
+                    </button>`;
+                } else if (uRole === 'assistant') {
+                  actions += `
+                    <button class="btn-primary btn-small"
+                      onclick="setUserRole(
+                        '${u.uid}', 'gm')">
+                      Promote to GM
+                    </button>
+                    <button class="btn-secondary btn-small"
+                      onclick="setUserRole(
+                        '${u.uid}', 'player')">
+                      Demote to Player
+                    </button>`;
+                } else if (uRole === 'player') {
+                  actions += `
+                    <button class="btn-primary btn-small"
+                      onclick="setUserRole(
+                        '${u.uid}', 'assistant')">
+                      Promote to Assistant
+                    </button>`;
+                }
+                actions += `
+                  <button class="btn-danger btn-small"
+                    onclick="deleteUser('${u.uid}')">
+                    Delete
+                  </button>`;
+              } else {
+                // GM can only manage assistants and players
+                if (uRole === 'assistant') {
+                  actions += `
+                    <button class="btn-secondary btn-small"
+                      onclick="setUserRole(
+                        '${u.uid}', 'player')">
+                      Demote to Player
+                    </button>`;
+                } else if (uRole === 'player') {
+                  actions += `
+                    <button class="btn-primary btn-small"
+                      onclick="setUserRole(
+                        '${u.uid}', 'assistant')">
+                      Promote to Assistant
+                    </button>`;
+                } else if (uRole === 'gm') {
+                  actions =
+                    '<span class="body-text muted">—</span>';
+                }
+                if (uRole !== 'gm') {
+                  actions += `
+                    <button class="btn-danger btn-small"
+                      onclick="deleteUser('${u.uid}')">
+                      Delete
+                    </button>`;
+                }
+              }
+
+              return `
+                <tr>
+                  <td>${escapeHtml(u.email || '—')}</td>
+                  <td>
+                    <span class="label">
+                      ${roleDisplay}
+                    </span>
+                  </td>
+                  <td>${actions}</td>
+                </tr>
+              `;
+            }).join('')}
           </tbody>
         </table>
       `;

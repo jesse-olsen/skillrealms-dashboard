@@ -770,11 +770,24 @@
         return fetch(`${restUrl}?auth=${token}`);
       }).then(response => response.json())
         .then(data => {
-          const role = (data && data.role) ? data.role : 'assistant';
+          if (!data || !data.role) {
+            // New email/password user — create as player
+            const { _db: db, _ref: ref,
+                    _set: set } = window;
+            if (db && ref && set) {
+              set(ref(db,
+                `skillrealms/users/${user.uid}`), {
+                role:  'player',
+                email: user.email
+              });
+            }
+          }
+          const role = (data && data.role)
+            ? data.role : 'player';
           showDashboard(user, role);
         })
         .catch(() => {
-          showDashboard(user, 'assistant');
+          showDashboard(user, 'player');
         });
     }
 
