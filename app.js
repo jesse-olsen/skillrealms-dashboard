@@ -2758,7 +2758,6 @@ function computeShootTargets(teams, roundData, meta) {
 }
 
 function renderTargetingResults(targets) {
-function renderTargetingResults(targets) {
   const resultsEl =
     document.getElementById('targeting-results');
   const listEl    =
