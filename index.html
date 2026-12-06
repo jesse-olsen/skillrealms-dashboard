@@ -699,20 +699,8 @@
     const app = initializeApp(firebaseConfig);
     const db  = getDatabase(app);
 
-    const testRef = ref(db, "skillrealms/connectionTest");
-    set(testRef, { status: "connected", timestamp: Date.now() })
-      .then(() => {
-        document.getElementById("firebase-status").textContent =
-          "Firebase connected successfully.";
-        document.getElementById("firebase-status")
-          .classList.add("status-ok");
-      })
-      .catch((error) => {
-        document.getElementById("firebase-status").textContent =
-          "Firebase connection failed: " + error.message;
-        document.getElementById("firebase-status")
-          .classList.add("status-error");
-      });
+    document.getElementById("firebase-status")
+      .textContent = "";
 
     window._db      = db;
     window._ref     = ref;
@@ -747,20 +735,26 @@
       if (loginScreen)
         loginScreen.classList.add('hidden');
 
-      document.getElementById('app')
-        .classList.remove('hidden');
+      // Only show the app for non-player roles
+      // Players see the holding screen instead
+      if (role !== 'player') {
+        document.getElementById('app')
+          .classList.remove('hidden');
+      }
 
       if (typeof applyRoleRestrictions === 'function') {
         applyRoleRestrictions(role);
       }
 
-      const savedSessionId =
-        localStorage.getItem('activeSessionId');
-      const savedTab =
-        localStorage.getItem('activeTab');
-      if (savedSessionId &&
-          typeof restoreSession === 'function') {
-        restoreSession(savedSessionId, savedTab);
+      if (role !== 'player') {
+        const savedSessionId =
+          localStorage.getItem('activeSessionId');
+        const savedTab =
+          localStorage.getItem('activeTab');
+        if (savedSessionId &&
+            typeof restoreSession === 'function') {
+          restoreSession(savedSessionId, savedTab);
+        }
       }
     }
 
