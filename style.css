@@ -563,8 +563,8 @@ input:disabled {
 .stage-healthy  { color: var(--teal); }
 .stage-scratched { color: var(--blue); }
 .stage-wounded  { color: var(--peach); }
-.stage-serious  { color: var(--orange); }
-.stage-critical { color: var(--magenta); }
+.stage-serious  { color: var(--magenta); }
+.stage-critical { color: var(--orange); }
 .stage-defeated { color: var(--pink); }
 
 /* --- Targeting Results --- */
@@ -598,6 +598,31 @@ input:disabled {
   display: flex;
   gap: 0.5rem;
   align-items: center;
+}
+
+.add-target-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--purple);
+  margin-top: 0.5rem;
+}
+
+.add-target-select {
+  background: var(--off-white);
+  color: var(--navy);
+  border: none;
+  border-radius: 4px;
+  padding: 0.4rem 0.75rem;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.add-target-select:focus {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
 }
 
 /* --- Battle Teams List --- */

@@ -265,13 +265,24 @@ function loadSessions() {
           : `Round ${session.currentRound} of
              ${session.maxRounds}`;
 
-      const resumeBtn = session.gameStatus !== 'Finished'
+      const resumeBtn = session.gameStatus !== 'Finished' &&
+                        session.gameStatus !== 'Defeated'
         ? `<button class="btn-primary btn-small"
              onclick="resumeSession('${session.sessionId}')">
              ${session.gameStatus === 'Setup'
                ? 'Open Setup' : 'Resume'}
            </button>`
         : '';
+
+      const reactivateBtn =
+        session.gameStatus === 'Defeated' ||
+        session.gameStatus === 'Finished'
+          ? `<button class="btn-warning btn-small"
+               onclick="reactivateSession(
+                 '${session.sessionId}')">
+               Reactivate
+             </button>`
+          : '';
 
       const summaryBtn = session.gameStatus !== 'Setup'
         ? `<button class="btn-secondary btn-small"
@@ -305,6 +316,7 @@ function loadSessions() {
         </div>
         <div class="session-item-actions">
           ${resumeBtn}
+          ${reactivateBtn}
           ${summaryBtn}
           ${csvBtn}
           ${deleteBtn}
@@ -338,6 +350,57 @@ function resumeSession(sessionId) {
         ? 'setup' : 'damage';
       switchTab(targetTab);
     });
+}
+
+function reactivateSession(sessionId) {
+  if (!confirm(
+    'Reactivate this session? Khaos will be restored ' +
+    'to 1 Health and the session will return to Active. ' +
+    'Press Cancel to go back.'
+  )) return;
+
+  const { _db: db, _ref: ref, _get: get, _update: update } =
+    window;
+
+  get(ref(db, `skillrealms/sessions/${sessionId}/meta`))
+    .then(snapshot => {
+      if (!snapshot.exists()) return;
+      const meta = snapshot.val();
+      const newStage = computeVisualStage(
+        1, meta.khaosMaxHealth
+      );
+      return update(
+        ref(db,
+          `skillrealms/sessions/${sessionId}/meta`),
+        {
+          gameStatus:         'Active',
+          khaosCurrentHealth: 1,
+          khaosVisualStage:   newStage,
+          lastUpdated:        Date.now()
+        }
+      );
+    })
+    .then(() => {
+      window._activeSessionId     = sessionId;
+      window._activeSessionStatus = 'Active';
+      localStorage.setItem('activeSessionId', sessionId);
+
+      const { _get: get } = window;
+      return get(ref(db,
+        `skillrealms/sessions/${sessionId}/meta`))
+        .then(snapshot => {
+          if (!snapshot.exists()) return;
+          const meta = snapshot.val();
+          loadSetupTab(meta);
+          loadDamageTab(meta);
+          loadBattleTab(meta);
+          loadDisplayTab(meta);
+          switchTab('battle');
+        });
+    })
+    .catch(err =>
+      alert('Error reactivating session: ' + err.message)
+    );
 }
 
 function deleteSession(sessionId) {
@@ -1743,15 +1806,17 @@ function undoSubmission() {
 
 function promptKhaosDefeat() {
   const confirmed = confirm(
-    'Khaos\'s Health has reached zero!\n\n' +
-    'Confirm defeat? Click OK to confirm, or Cancel to ' +
-    'return and adjust Health manually in Manage Battle.'
+    'Khaos\'s Health has reached zero.\n\n' +
+    'Confirm defeat? Press OK to confirm. ' +
+    'Press Cancel to keep the session active; ' +
+    'Khaos will be restored to 1 Health.'
   );
 
-  if (confirmed) {
-    const { _db: db, _ref: ref, _update: update } = window;
-    const sessionId = window._activeSessionId;
+  const { _db: db, _ref: ref, _update: update, _get: get } =
+    window;
+  const sessionId = window._activeSessionId;
 
+  if (confirmed) {
     update(
       ref(db, `skillrealms/sessions/${sessionId}/meta`),
       {
@@ -1763,11 +1828,35 @@ function promptKhaosDefeat() {
       window._activeSessionStatus = 'Defeated';
       document.getElementById('damage-submit-status')
         .textContent =
-        'Khaos has been defeated! Go to Sessions to view ' +
+        'Khaos has been defeated. Go to Sessions to view ' +
         'the summary.';
     }).catch(err =>
       alert('Error confirming defeat: ' + err.message)
     );
+  } else {
+    // Restore Khaos to 1 Health
+    get(ref(db,
+      `skillrealms/sessions/${sessionId}/meta`))
+      .then(snapshot => {
+        if (!snapshot.exists()) return;
+        const meta = snapshot.val();
+        const newStage = computeVisualStage(
+          1, meta.khaosMaxHealth
+        );
+        return update(
+          ref(db,
+            `skillrealms/sessions/${sessionId}/meta`),
+          {
+            khaosCurrentHealth: 1,
+            khaosVisualStage:   newStage,
+            gameStatus:         'Active',
+            lastUpdated:        Date.now()
+          }
+        );
+      })
+      .catch(err =>
+        alert('Error restoring Health: ' + err.message)
+      );
   }
 }
 
@@ -2066,6 +2155,13 @@ function updateAdvanceRoundButton(meta) {
   const isDefeated =
     meta.gameStatus === 'Defeated' ||
     meta.gameStatus === 'Finished';
+
+  // Show or hide reactivate area
+  const reactivateArea =
+    document.getElementById('reactivate-session-area');
+  if (reactivateArea)
+    reactivateArea.style.display =
+      isDefeated ? 'block' : 'none';
   const isLastRound =
     meta.currentRound >= meta.maxRounds;
   const phase = meta.currentPhase || 'Phase1';
@@ -2292,6 +2388,7 @@ function advanceRound() {
 }
 
 function applyHealthAdjustment() {
+function applyHealthAdjustment() {
   const input =
     document.getElementById('input-health-adjustment');
   const adjustment = parseInt(input.value);
@@ -2299,8 +2396,8 @@ function applyHealthAdjustment() {
   if (isNaN(adjustment) || adjustment === 0) {
     alert(
       'Please enter a non-zero number. ' +
-      'Use a positive number to add Health, ' +
-      'or a negative number to deduct Health.'
+      'Use a positive number to add Health; ' +
+      'use a negative number to deduct Health.'
     );
     return;
   }
@@ -2334,6 +2431,23 @@ function applyHealthAdjustment() {
         newHealth, meta.khaosMaxHealth
       );
 
+      // Record GM adjustment in round data
+      const roundKey = `gmAdjustment_${Date.now()}`;
+      const roundUpdates = {};
+      roundUpdates[
+        `skillrealms/sessions/${sessionId}/rounds/` +
+        `${meta.currentRound}/${roundKey}`
+      ] = {
+        teamId:          'gm_adjustment',
+        damageReported:  adjustment > 0 ? 0 : Math.abs(adjustment),
+        perCapitaDamage: 0,
+        hasReported:     true,
+        isGmAdjustment:  true,
+        adjustmentValue: adjustment,
+        note:            `GM adjustment: ${adjustment > 0
+          ? '+' : ''}${adjustment}`
+      };
+
       return update(
         ref(db, `skillrealms/sessions/${sessionId}/meta`),
         {
@@ -2341,13 +2455,13 @@ function applyHealthAdjustment() {
           khaosVisualStage:   newStage,
           lastUpdated:        Date.now()
         }
-      );
+      ).then(() => update(ref(db, '/'), roundUpdates));
     })
     .then(() => {
       input.value = '';
       document.getElementById('battle-health-status')
         .textContent =
-        `Health adjusted. New Health shown above.`;
+        'Health adjusted. New Health shown above.';
 
       setTimeout(() => {
         const el =
@@ -2356,8 +2470,6 @@ function applyHealthAdjustment() {
       }, 4000);
 
       if (adjustment < 0) {
-        // Check if Khaos is now at zero
-        const { _get: get } = window;
         get(ref(db,
           `skillrealms/sessions/${sessionId}/meta`))
           .then(snapshot => {
@@ -2647,6 +2759,7 @@ function computeShootTargets(teams, roundData, meta) {
 }
 
 function renderTargetingResults(targets) {
+function renderTargetingResults(targets) {
   const resultsEl =
     document.getElementById('targeting-results');
   const listEl    =
@@ -2697,6 +2810,34 @@ function renderTargetingResults(targets) {
     listEl.appendChild(item);
   });
 
+  // Build add target dropdown from non-targeted teams
+  const targetedIds = targets.map(t => t.teamId);
+  const untargeted  = _teams.filter(
+    t => !targetedIds.includes(t.teamId)
+  );
+
+  const addRow = document.createElement('div');
+  addRow.className = 'add-target-row mt-1';
+
+  if (untargeted.length > 0) {
+    addRow.innerHTML = `
+      <select id="add-target-select"
+        class="add-target-select">
+        <option value="">Add a team...</option>
+        ${untargeted.map(t =>
+          `<option value="${t.teamId}">
+            ${escapeHtml(t.teamName)}
+          </option>`
+        ).join('')}
+      </select>
+      <button class="btn-secondary btn-small"
+        onclick="addTargetOverride()">
+        Add Target
+      </button>
+    `;
+  }
+
+  listEl.appendChild(addRow);
   resultsEl.classList.remove('hidden');
 }
 
@@ -2745,6 +2886,31 @@ function rerollTargets() {
 function removeTargetOverride(teamId) {
   _currentTargets =
     _currentTargets.filter(t => t.teamId !== teamId);
+  renderTargetingResults(_currentTargets);
+}
+
+function addTargetOverride() {
+  const select =
+    document.getElementById('add-target-select');
+  if (!select || !select.value) return;
+
+  const teamId = select.value;
+  const team   = _teams.find(t => t.teamId === teamId);
+  if (!team) return;
+
+  // Check not already targeted
+  if (_currentTargets.find(t => t.teamId === teamId))
+    return;
+
+  _currentTargets.push({
+    teamId:     team.teamId,
+    teamName:   team.teamName,
+    teamNumber: team.teamNumber,
+    perCapita:  0,
+    cooperated: team.cooperatedThisRound === true,
+    method:     'GM Override'
+  });
+
   renderTargetingResults(_currentTargets);
 }
 
@@ -2890,12 +3056,28 @@ function loadDisplayTab(meta) {
   const { _db: db, _ref: ref, _onValue: onValue } = window;
   const sessionId = window._activeSessionId;
 
+  // Listen for published phase changes and update draft
+  // so the preview always reflects the live phase
+  onValue(
+    ref(db,
+      `skillrealms/sessions/${sessionId}/published`),
+    (snapshot) => {
+      if (!snapshot.exists()) return;
+      const pub = snapshot.val();
+      _draft.phase = pub.phase || 'Phase1';
+      renderDisplayControls();
+      renderDisplayTargets(
+        pub.shootTargets     || [],
+        pub.lastRoundTargets || []
+      );
+    }
+  );
+
   onValue(
     ref(db, `skillrealms/sessions/${sessionId}/draft`),
     (snapshot) => {
       if (snapshot.exists()) {
         const saved = snapshot.val();
-        _draft.phase           = saved.phase || 'Phase1';
         _draft.showKhaosHealth =
           saved.showKhaosHealth || false;
         _draft.showRoundDamage =

@@ -422,6 +422,23 @@
             </div>
           </div>
 
+          <!-- Reactivate session -->
+          <div class="card mb-2"
+            id="reactivate-session-area"
+            style="display:none;">
+            <h3>Session Complete</h3>
+            <p class="body-text muted mb-2">
+              This session has ended. You can reactivate
+              it if needed; Khaos will be restored to
+              1 Health.
+            </p>
+            <button class="btn-warning btn-small"
+              onclick="reactivateSession(
+                window._activeSessionId)">
+              Reactivate Session
+            </button>
+          </div>
+
           <!-- Phase navigation -->
           <div class="card mb-2">
             <div class="panel-header">

@@ -302,8 +302,8 @@
     .stage-healthy   { background: var(--teal); }
     .stage-scratched { background: var(--blue); }
     .stage-wounded   { background: var(--peach); }
-    .stage-serious   { background: var(--orange); }
-    .stage-critical  { background: var(--magenta); }
+    .stage-serious   { background: var(--magenta); }
+    .stage-critical  { background: var(--orange); }
     .stage-defeated  { background: var(--purple); }
 
     /* --- Bottom Bar --- */
@@ -910,13 +910,13 @@
                   'Boosting a Striker.',
         heading2: 'Khaos Shoot',
         body2:    'Khaos targets the following teams with ' +
-                  'his lightning breath.',
+                  'his lightning breath:',
         heading3: 'Defend',
         body3:    'If you were attacked, roll to defend ' +
                   'using your character sheet. Remove hearts ' +
                   'for any Health lost. If you reach zero, ' +
                   'you are unconscious until someone Heals you. ' +
-                  'You can only be attacked once this round, ' +
+                  'You can only be attacked once this round; ' +
                   'never twice. If your team used Cooperate ' +
                   'this round, you are immune.'
       }
@@ -1097,8 +1097,11 @@
               </div>`
             ).join('');
         } else {
-          // Show nothing until targets are sent
-          inlineEl.innerHTML = '';
+          // Show placeholder until targets are sent
+          inlineEl.innerHTML =
+            `<div class="target-name-inline muted">
+              GM is preparing Khaos's Shoot Attacks.
+            </div>`;
         }
       }
 
