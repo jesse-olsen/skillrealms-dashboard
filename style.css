@@ -106,9 +106,22 @@ h3 { font-size: 1.2rem; margin-bottom: 0.75rem; }
 }
 
 .signed-in-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.1rem;
+}
+
+.signed-in-email {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.85rem;
+  color: var(--off-white);
+}
+
+.signed-in-role {
   font-family: 'Share Tech Mono', monospace;
-  font-size: 0.78rem;
-  color: var(--blue);
+  font-size: 0.75rem;
+  color: var(--pink);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }

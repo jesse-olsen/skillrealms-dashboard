@@ -90,13 +90,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   loadSessions();
 
-  // Close modal on Escape key
+  // Close modals on Escape key
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      const modal =
+      const summaryModal =
         document.getElementById('summary-modal');
-      if (modal && !modal.classList.contains('hidden')) {
+      if (summaryModal &&
+          !summaryModal.classList.contains('hidden')) {
         closeSummaryModal();
+        return;
+      }
+
+      const userMgmtModal =
+        document.getElementById('user-mgmt-modal');
+      if (userMgmtModal &&
+          !userMgmtModal.classList.contains('hidden')) {
+        closeUserMgmtModal();
       }
     }
   });
@@ -3461,12 +3470,18 @@ function getAuthErrorMessage(code) {
 function applyRoleRestrictions(role) {
   const isGM = role === 'gm';
 
-  // Show signed-in email in header
+  // Show signed-in email and role in header
   const emailLabel =
     document.getElementById('signed-in-email');
   if (emailLabel && window._currentUser) {
     emailLabel.textContent =
       window._currentUser.email || '';
+  }
+
+  const roleLabel =
+    document.getElementById('signed-in-role');
+  if (roleLabel) {
+    roleLabel.textContent = isGM ? 'GM' : 'Assistant';
   }
 
   // Show or hide Manage Users button
@@ -3510,6 +3525,7 @@ function applyRoleRestrictions(role) {
 // ============================================================
 
 function openUserMgmtModal() {
+  window._userMgmtTrigger = document.activeElement;
   const { _db: db, _ref: ref, _get: get } = window;
 
   get(ref(db, 'skillrealms/users'))
@@ -3579,8 +3595,17 @@ function openUserMgmtModal() {
         </table>
       `;
 
-      document.getElementById('user-mgmt-modal')
-        .classList.remove('hidden');
+      const modal =
+        document.getElementById('user-mgmt-modal');
+      modal.classList.remove('hidden');
+
+      // Move focus to Close button
+      setTimeout(() => {
+        const closeBtn =
+          document.getElementById(
+            'btn-close-user-mgmt-modal');
+        if (closeBtn) closeBtn.focus();
+      }, 50);
     })
     .catch(err =>
       alert('Error loading users: ' + err.message)
@@ -3590,6 +3615,10 @@ function openUserMgmtModal() {
 function closeUserMgmtModal() {
   document.getElementById('user-mgmt-modal')
     .classList.add('hidden');
+  if (window._userMgmtTrigger) {
+    window._userMgmtTrigger.focus();
+    window._userMgmtTrigger = null;
+  }
 }
 
 function setUserRole(uid, role) {

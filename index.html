@@ -82,8 +82,12 @@
         <p class="subheading">GM Dashboard</p>
       </div>
       <div class="app-header-right">
-        <span class="signed-in-label"
-          id="signed-in-email"></span>
+        <div class="signed-in-label">
+          <span class="signed-in-email"
+            id="signed-in-email"></span>
+          <span class="signed-in-role"
+            id="signed-in-role"></span>
+        </div>
         <button class="btn-secondary btn-small"
           id="btn-manage-users"
           onclick="openUserMgmtModal()"
@@ -656,6 +660,7 @@
       <div class="modal-header">
         <h2 id="user-mgmt-title">User Management</h2>
         <button class="btn-secondary btn-small"
+          id="btn-close-user-mgmt-modal"
           onclick="closeUserMgmtModal()">
           Close
         </button>
