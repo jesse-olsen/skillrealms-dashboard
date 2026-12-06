@@ -3426,10 +3426,13 @@ function loginWithGoogle() {
 }
 
 function signOutUser() {
-  if (!confirm('Sign out?')) return;
-
   const auth    = window._auth;
   const signOut = window._signOut;
+
+  if (!auth || !signOut) {
+    alert('Sign out is not available. Please refresh the page.');
+    return;
+  }
 
   signOut(auth).then(() => {
     localStorage.removeItem('activeSessionId');
@@ -3438,6 +3441,18 @@ function signOutUser() {
     window._activeSessionStatus = null;
     window._currentUser         = null;
     window._currentRole         = null;
+
+    // Hide holding screen if visible
+    const holdingScreen =
+      document.getElementById('holding-screen');
+    if (holdingScreen)
+      holdingScreen.classList.add('hidden');
+
+    // Show login screen
+    const loginScreen =
+      document.getElementById('login-screen');
+    if (loginScreen)
+      loginScreen.classList.remove('hidden');
   }).catch(err =>
     alert('Error signing out: ' + err.message)
   );
