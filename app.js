@@ -3535,11 +3535,13 @@ function applyRoleRestrictions(role) {
             Contact your GM to be given access.
           </p>
           <button class="btn-header-filled mt-2"
-            onclick="signOutUser()">
+            id="btn-holding-sign-out">
             Sign Out
           </button>
         </div>
       `;
+      document.getElementById('btn-holding-sign-out')
+        .addEventListener('click', signOutUser);
       document.body.appendChild(holdingScreen);
     }
     holdingScreen.classList.remove('hidden');
