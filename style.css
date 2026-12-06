@@ -113,8 +113,8 @@ h3 { font-size: 1.2rem; margin-bottom: 0.75rem; }
 }
 
 .signed-in-email {
-  font-family: 'Inter', sans-serif;
-  font-size: 0.85rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.78rem;
   color: var(--off-white);
 }
 
