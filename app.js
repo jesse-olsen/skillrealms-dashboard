@@ -3515,13 +3515,16 @@ function applyRoleRestrictions(role) {
 
   // Player — show holding screen, hide everything else
   if (isPlayer) {
-    document.getElementById('app')
-      .classList.add('hidden');
-    document.getElementById('login-screen')
-      .classList.add('hidden');
+    console.log('[Role] Player detected — showing holding screen');
+    const appEl = document.getElementById('app');
+    console.log('[Role] app element:', appEl);
+    if (appEl) appEl.classList.add('hidden');
+    const loginEl = document.getElementById('login-screen');
+    if (loginEl) loginEl.classList.add('hidden');
 
     let holdingScreen =
       document.getElementById('holding-screen');
+    console.log('[Role] existing holding screen:', holdingScreen);
     if (!holdingScreen) {
       holdingScreen = document.createElement('div');
       holdingScreen.id = 'holding-screen';
