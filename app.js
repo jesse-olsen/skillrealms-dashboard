@@ -3483,13 +3483,11 @@ function getAuthErrorMessage(code) {
 }
 
 function applyRoleRestrictions(role) {
-  console.log('[Role] applyRoleRestrictions called with role:', role);
   const isCGM       = role === 'cgm';
   const isGM        = role === 'gm';
   const isAssistant = role === 'assistant';
   const isPlayer    = role === 'player';
   const hasFullAccess = isCGM || isGM;
-  console.log('[Role] isCGM:', isCGM, 'isGM:', isGM, 'isAssistant:', isAssistant, 'isPlayer:', isPlayer);
 
   // Show signed-in email and role in header
   const emailLabel =
@@ -3530,16 +3528,13 @@ function applyRoleRestrictions(role) {
 
   // Player — show holding screen, hide everything else
   if (isPlayer) {
-    console.log('[Role] Player detected — showing holding screen');
     const appEl = document.getElementById('app');
-    console.log('[Role] app element:', appEl);
     if (appEl) appEl.classList.add('hidden');
     const loginEl = document.getElementById('login-screen');
     if (loginEl) loginEl.classList.add('hidden');
 
     let holdingScreen =
       document.getElementById('holding-screen');
-    console.log('[Role] existing holding screen:', holdingScreen);
     if (!holdingScreen) {
       holdingScreen = document.createElement('div');
       holdingScreen.id = 'holding-screen';
