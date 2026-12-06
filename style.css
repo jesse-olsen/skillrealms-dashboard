@@ -435,6 +435,30 @@ h3 { font-size: 1.2rem; margin-bottom: 0.75rem; }
   outline-offset: 2px;
 }
 
+.btn-header-filled {
+  background: var(--purple);
+  color: var(--white);
+  border: 1px solid var(--purple);
+  padding: 0.4rem 0.9rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.btn-header-filled:hover {
+  background: var(--deep-purple);
+  border-color: var(--deep-purple);
+}
+
+.btn-header-filled:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+
 .btn-warning {
   background: var(--peach);
   color: var(--navy);
