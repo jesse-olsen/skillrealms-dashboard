@@ -686,9 +686,7 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const db  = getDatabase(app,
-      "https://skillrealms-dashboard-default-rtdb.asia-southeast1.firebasedatabase.app"
-    );
+    const db  = getDatabase(app);
 
     const testRef = ref(db, "skillrealms/connectionTest");
     set(testRef, { status: "connected", timestamp: Date.now() })
@@ -733,24 +731,13 @@
       window._currentUser = user;
       window._currentRole = role;
 
-      console.log('[Auth] showDashboard called, role:', role);
-
       const loginScreen =
         document.getElementById('login-screen');
-      console.log('[Auth] loginScreen element:', loginScreen);
-      if (loginScreen) {
+      if (loginScreen)
         loginScreen.classList.add('hidden');
-        console.log('[Auth] loginScreen classes after hide:',
-          loginScreen.className);
-      }
 
-      const appEl = document.getElementById('app');
-      console.log('[Auth] app element:', appEl);
-      if (appEl) {
-        appEl.classList.remove('hidden');
-        console.log('[Auth] app classes after show:',
-          appEl.className);
-      }
+      document.getElementById('app')
+        .classList.remove('hidden');
 
       if (typeof applyRoleRestrictions === 'function') {
         applyRoleRestrictions(role);
@@ -767,8 +754,6 @@
     }
 
     function loadUserRole(user) {
-      const userPath = `skillrealms/users/${user.uid}`;
-
       const restUrl =
         `https://skillrealms-dashboard-default-rtdb.asia-southeast1.firebasedatabase.app/skillrealms/users/${user.uid}.json`;
 
@@ -776,13 +761,10 @@
         return fetch(`${restUrl}?auth=${token}`);
       }).then(response => response.json())
         .then(data => {
-          console.log('[Auth] REST response:', data);
           const role = (data && data.role) ? data.role : 'assistant';
-          console.log('[Auth] Role resolved to:', role);
           showDashboard(user, role);
         })
-        .catch(err => {
-          console.error('[Auth] REST error:', err);
+        .catch(() => {
           showDashboard(user, 'assistant');
         });
     }

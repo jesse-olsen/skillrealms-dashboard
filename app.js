@@ -3401,10 +3401,10 @@ function loginWithGoogle() {
       const { _db: db, _ref: ref,
               _get: get, _set: set } = window;
 
-      get(ref(db, `users/${user.uid}`))
+      get(ref(db, `skillrealms/users/${user.uid}`))
         .then(snapshot => {
           if (!snapshot.exists()) {
-            set(ref(db, `users/${user.uid}`), {
+            set(ref(db, `skillrealms/users/${user.uid}`), {
               role:  'assistant',
               email: user.email
             });
@@ -3504,7 +3504,7 @@ function applyRoleRestrictions(role) {
 function openUserMgmtModal() {
   const { _db: db, _ref: ref, _get: get } = window;
 
-  get(ref(db, 'users'))
+  get(ref(db, 'skillrealms/users'))
     .then(snapshot => {
       const content =
         document.getElementById('user-mgmt-content');
@@ -3587,7 +3587,7 @@ function closeUserMgmtModal() {
 function setUserRole(uid, role) {
   const { _db: db, _ref: ref, _update: update } = window;
 
-  update(ref(db, `users/${uid}`), { role })
+  update(ref(db, `skillrealms/users/${uid}`), { role })
     .then(() => openUserMgmtModal())
     .catch(err =>
       alert('Error updating role: ' + err.message)
@@ -3602,7 +3602,7 @@ function deleteUser(uid) {
 
   const { _db: db, _ref: ref, _remove: remove } = window;
 
-  remove(ref(db, `users/${uid}`))
+  remove(ref(db, `skillrealms/users/${uid}`))
     .then(() => openUserMgmtModal())
     .catch(err =>
       alert('Error deleting user: ' + err.message)
