@@ -3468,11 +3468,13 @@ function getAuthErrorMessage(code) {
 }
 
 function applyRoleRestrictions(role) {
+  console.log('[Role] applyRoleRestrictions called with role:', role);
   const isCGM       = role === 'cgm';
   const isGM        = role === 'gm';
   const isAssistant = role === 'assistant';
   const isPlayer    = role === 'player';
   const hasFullAccess = isCGM || isGM;
+  console.log('[Role] isCGM:', isCGM, 'isGM:', isGM, 'isAssistant:', isAssistant, 'isPlayer:', isPlayer);
 
   // Show signed-in email and role in header
   const emailLabel =
