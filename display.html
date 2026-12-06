@@ -611,6 +611,43 @@
       z-index: 1;
     }
 
+    /* --- Attack Vignette --- */
+    .attack-vignette {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(
+        ellipse at center,
+        transparent 55%,
+        rgba(241, 90, 34, 0.15) 70%,
+        rgba(241, 90, 34, 0.45) 85%,
+        rgba(241, 90, 34, 0.7) 100%
+      );
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    .attack-vignette.active {
+      opacity: 1;
+    }
+
+    /* --- Khaos Image --- */
+    .khaos-image-area {
+      position: relative;
+    }
+
+    .khaos-image-area img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+    }
+
     .hidden { display: none; }
 
   </style>
@@ -623,6 +660,8 @@
   <div class="deco-shape-triangle" aria-hidden="true"></div>
   <div class="deco-shape-pentagon" aria-hidden="true"></div>
   <div class="deco-shape-square" aria-hidden="true"></div>
+  <div class="attack-vignette" id="attack-vignette"
+    aria-hidden="true"></div>
 
   <div class="display-root">
 
@@ -665,8 +704,9 @@
         <div class="khaos-image-wrap">
           <div class="khaos-image-area"
             id="khaos-image-area">
-            <span class="khaos-stage-label"
-              id="khaos-stage-label">Healthy</span>
+            <img id="khaos-artwork"
+              src="khaos-healthy.png"
+              alt="Khaos" />
           </div>
           <div class="khaos-image-label">
             <span class="khaos-name-main">Khaos</span>
@@ -910,7 +950,7 @@
                   'Boosting a Striker.',
         heading2: 'Khaos Shoot',
         body2:    'Khaos targets the following teams with ' +
-                  'his lightning breath:',
+                  'its magical lightning breath:',
         heading3: 'Defend',
         body3:    'If you were attacked, roll to defend ' +
                   'using your character sheet. Remove hearts ' +
@@ -923,6 +963,9 @@
     };
 
     function updatePhase(phase) {
+      _currentPhase = phase || 'Phase1';
+      updateKhaosArtwork();
+
       const p = phases[phase] || phases['Phase1'];
       const area =
         document.getElementById('phase-instruction-area');
@@ -1007,22 +1050,59 @@
         `${current} of ${max}`;
     }
 
-    function updateKhaosStage(stage) {
+    // Track current stage and phase for image switching
+    let _currentStage = 'Healthy';
+    let _currentPhase = 'Phase1';
+
+    function updateKhaosArtwork() {
       const area =
         document.getElementById('khaos-image-area');
-      const label =
-        document.getElementById('khaos-stage-label');
+      const img =
+        document.getElementById('khaos-artwork');
+      if (!area || !img) return;
 
+      const stage =
+        (_currentStage || 'Healthy').toLowerCase();
+      const isAttack = _currentPhase === 'Phase3';
+      const isDefeated = stage === 'defeated';
+
+      // Update border colour to match stage
       const stageClasses = [
         'stage-healthy', 'stage-scratched',
         'stage-wounded', 'stage-serious',
         'stage-critical', 'stage-defeated'
       ];
       area.classList.remove(...stageClasses);
-      area.classList.add(
-        `stage-${(stage || 'healthy').toLowerCase()}`
-      );
-      label.textContent = stage || 'Healthy';
+      area.classList.add(`stage-${stage}`);
+
+      // Select correct artwork file
+      let src;
+      if (isDefeated) {
+        src = 'khaos-defeated.png';
+      } else if (isAttack) {
+        src = `khaos-${stage}-attack.png`;
+      } else {
+        src = `khaos-${stage}.png`;
+      }
+      img.src = src;
+      img.alt = `Khaos — ${_currentStage}${isAttack
+        ? ' (attacking)' : ''}`;
+
+      // Update attack vignette
+      const vignette =
+        document.getElementById('attack-vignette');
+      if (vignette) {
+        if (isAttack && !isDefeated) {
+          vignette.classList.add('active');
+        } else {
+          vignette.classList.remove('active');
+        }
+      }
+    }
+
+    function updateKhaosStage(stage) {
+      _currentStage = stage || 'Healthy';
+      updateKhaosArtwork();
     }
 
     function updateHealthBar(current, max) {
