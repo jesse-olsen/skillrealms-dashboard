@@ -3090,25 +3090,13 @@ function loadDisplayTab(meta) {
     }
   );
 
-  onValue(
-    ref(db,
-      `skillrealms/sessions/${sessionId}/published`),
-    (snapshot) => {
-      if (!snapshot.exists()) return;
-      const pub = snapshot.val();
-      renderDisplayTargets(
-        pub.shootTargets     || [],
-        pub.lastRoundTargets || []
-      );
-    }
-  );
-
   // Set preview URL with session ID
+  // Use display mode so preview reflects live phase
   const previewFrame =
     document.getElementById('display-preview-frame');
   if (previewFrame && sessionId) {
     previewFrame.src =
-      `display.html?mode=preview&session=${sessionId}`;
+      `display.html?session=${sessionId}`;
   }
 }
 
