@@ -954,24 +954,31 @@ function renderTeamRows() {
 
   _teams.forEach((team, index) => {
     const row = document.createElement('div');
-    row.className = 'team-row';
-    row.dataset.index = index;
-
+    row.className = 'damage-row';
     row.innerHTML = `
-      <span class="team-number">${team.teamNumber}</span>
-      <input type="text"
-        id="team-name-${index}"
-        value="${escapeHtml(team.teamName)}"
-        placeholder="Team name"
-      />
+      <span class="damage-team-number">${team.teamNumber}</span>
+      <span class="damage-team-name">
+        ${escapeHtml(team.teamName)}
+      </span>
+      <span class="damage-player-count">
+        ${team.playerCount}
+      </span>
       <input type="number"
-        id="team-players-${index}"
-        value="${team.playerCount}"
-        min="1" max="200"
-        placeholder="Players"
+        min="0"
+        value="${damage}"
+        placeholder="-"
+        data-teamid="${team.teamId}"
+        ${_damageSubmitted ? 'disabled' : ''}
+        onchange="updateDamageEntry(
+          '${team.teamId}', parseInt(this.value) || 0,
+          ${currentRound})"
+        onfocus="this.select()"
       />
-      <button class="btn-danger btn-small"
-        onclick="removeTeam(${index})">Remove</button>
+      <span class="damage-per-capita">${perCapita}</span>
+      <span class="reported-indicator ${hasReported
+        ? 'reported-yes' : 'reported-no'}">
+        ${hasReported ? '✓' : '—'}
+      </span>
     `;
     container.appendChild(row);
 
@@ -3609,6 +3616,11 @@ function loginWithGoogle() {
     ? browserLocalPersistence
     : { type: 'SESSION' };
 
+  // Always prompt account selection
+  provider.setCustomParameters({
+    prompt: 'select_account'
+  });
+
   setPersistence(auth, persistence)
     .then(() => signInWithPopup(auth, provider))
     .then(result => {
@@ -3631,6 +3643,19 @@ function loginWithGoogle() {
     .catch(err => {
       showLoginError(getAuthErrorMessage(err.code));
     });
+}
+function openDisplayWindow() {
+  const sessionId = window._activeSessionId;
+  const url = sessionId
+    ? `display.html?session=${sessionId}`
+    : 'display.html';
+
+  const existing = window._displayWindow;
+  if (existing && !existing.closed) {
+    existing.focus();
+  } else {
+    window._displayWindow = window.open(url, 'skillrealms-display');
+  }
 }
 
 function signOutUser() {

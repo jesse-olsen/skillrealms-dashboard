@@ -222,17 +222,17 @@
     .phase-heading {
       font-family: 'Fraunces', serif;
       font-weight: 700;
-      font-size: 2.2vw;
+      font-size: 2.8vw;
       color: var(--white);
       line-height: 1.1;
-      margin-bottom: 0.4vh;
+      margin-bottom: 0.6vh;
     }
 
     .phase-body {
       font-family: 'Inter', sans-serif;
-      font-size: 1.2vw;
+      font-size: 1.6vw;
       color: var(--off-white);
-      line-height: 1.4;
+      line-height: 1.5;
     }
 
     /* --- Khaos Image --- */
@@ -647,6 +647,54 @@
       display: block;
     }
 
+    /* --- Session Entry Overlay --- */
+    .session-entry-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: var(--deep-purple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 2rem;
+    }
+
+    .session-entry-box {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--purple);
+      border-radius: 8px;
+      padding: 3vh 3vw;
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .btn-change-session {
+      position: fixed;
+      top: 1vh;
+      right: 1vw;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--purple);
+      color: var(--purple);
+      font-size: 1.2vw;
+      border-radius: 4px;
+      padding: 0.3vh 0.6vw;
+      cursor: pointer;
+      z-index: 10;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .btn-change-session:hover {
+      color: var(--off-white);
+      border-color: var(--off-white);
+    }
+
     .hidden { display: none; }
 
   </style>
@@ -661,6 +709,69 @@
   <div class="deco-shape-square" aria-hidden="true"></div>
   <div class="attack-vignette" id="attack-vignette"
     aria-hidden="true"></div>
+
+  <!-- Session ID entry overlay -->
+  <div id="session-entry-overlay"
+    class="session-entry-overlay hidden">
+    <div class="session-entry-box">
+      <img src="logo-dark.png"
+        alt="SkillRealms"
+        class="display-logo"
+        style="margin-bottom:2vh;" />
+      <h2 style="color:var(--white);
+        font-family:'Fraunces',serif;
+        margin-bottom:1vh;">
+        Room Display
+      </h2>
+      <p style="font-family:'Inter',sans-serif;
+        color:var(--off-white);
+        font-size:1.2vw;
+        margin-bottom:2vh;">
+        Enter the Session ID provided by your GM.
+      </p>
+      <input type="text"
+        id="session-id-input"
+        placeholder="Session ID"
+        style="font-family:'Share Tech Mono',monospace;
+          font-size:1.2vw;
+          padding:0.75vh 1vw;
+          border-radius:4px;
+          border:none;
+          background:var(--off-white);
+          color:var(--navy);
+          width:100%;
+          margin-bottom:1.5vh;" />
+      <button id="btn-load-session"
+        style="font-family:'Share Tech Mono',monospace;
+          font-size:1vw;
+          text-transform:uppercase;
+          letter-spacing:0.05em;
+          background:var(--teal);
+          color:var(--navy);
+          border:none;
+          border-radius:4px;
+          padding:0.75vh 2vw;
+          cursor:pointer;
+          width:100%;">
+        Load Session
+      </button>
+      <p id="session-entry-error"
+        style="font-family:'Inter',sans-serif;
+          color:var(--peach);
+          font-size:1vw;
+          margin-top:1vh;
+          display:none;">
+        Session not found. Please check the ID and try again.
+      </p>
+    </div>
+  </div>
+
+  <!-- Change session button -->
+  <button id="btn-change-session"
+    class="btn-change-session hidden"
+    title="Change session">
+    ⇄
+  </button>
 
   <div class="display-root">
 
@@ -783,16 +894,67 @@
     const isPreview = mode === 'preview';
 
     // Get active session ID
-    // Preview reads from localStorage (same origin as GM)
-    // Display reads from localStorage too
-    const sessionId =
-      params.get('session') ||
+    const urlSessionId = params.get('session');
+    const storedSessionId =
       localStorage.getItem('activeSessionId');
+    let sessionId = urlSessionId || storedSessionId;
+
+    function startDisplay(sid) {
+      document.getElementById('session-entry-overlay')
+        .classList.add('hidden');
+      document.getElementById('btn-change-session')
+        .classList.remove('hidden');
+      initDisplay(sid);
+    }
+
+    function showSessionEntry() {
+      document.getElementById('session-entry-overlay')
+        .classList.remove('hidden');
+      document.getElementById('btn-change-session')
+        .classList.add('hidden');
+    }
+
+    document.getElementById('btn-load-session')
+      .addEventListener('click', () => {
+        const input =
+          document.getElementById('session-id-input')
+            .value.trim();
+        if (!input) return;
+
+        // Verify session exists
+        get(ref(db,
+          `skillrealms/sessions/${input}/meta`))
+          .then(snapshot => {
+            if (snapshot.exists()) {
+              sessionId = input;
+              startDisplay(input);
+            } else {
+              document.getElementById(
+                'session-entry-error')
+                .style.display = 'block';
+            }
+          });
+      });
+
+    document.getElementById('btn-change-session')
+      .addEventListener('click', showSessionEntry);
+
+    // Allow Enter key in session ID input
+    document.getElementById('session-id-input')
+      .addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          document.getElementById('btn-load-session')
+            .click();
+        }
+      });
 
     if (!sessionId) {
-      document.getElementById('display-phase-heading')
-        .textContent = 'Waiting for session...';
+      showSessionEntry();
     } else {
+      startDisplay(sessionId);
+    }
+
+    function initDisplay(sessionId) {
 
       const dataPath = isPreview
         ? `skillrealms/sessions/${sessionId}/draft`
@@ -1208,6 +1370,8 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
+
+    } // end initDisplay
 
   </script>
 
