@@ -887,195 +887,28 @@
     const app = initializeApp(firebaseConfig);
     const db  = getDatabase(app);
 
-    // Determine mode — preview reads draft, display reads published
-    const params  =
-      new URLSearchParams(window.location.search);
-    const mode    = params.get('mode') || 'display';
-    const isPreview = mode === 'preview';
+    // --------------------------------------------------------
+    // Utilities
+    // --------------------------------------------------------
 
-    // Get active session ID
-    const urlSessionId = params.get('session');
-    const storedSessionId =
-      localStorage.getItem('activeSessionId');
-    let sessionId = urlSessionId || storedSessionId;
-
-    function startDisplay(sid) {
-      document.getElementById('session-entry-overlay')
-        .classList.add('hidden');
-      document.getElementById('btn-change-session')
-        .classList.remove('hidden');
-      initDisplay(sid);
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
-    function showSessionEntry() {
-      document.getElementById('session-entry-overlay')
-        .classList.remove('hidden');
-      document.getElementById('btn-change-session')
-        .classList.add('hidden');
-    }
+    // --------------------------------------------------------
+    // State
+    // --------------------------------------------------------
 
-    document.getElementById('btn-load-session')
-      .addEventListener('click', () => {
-        const input =
-          document.getElementById('session-id-input')
-            .value.trim();
-        if (!input) return;
-
-        // Verify session exists
-        get(ref(db,
-          `skillrealms/sessions/${input}/meta`))
-          .then(snapshot => {
-            if (snapshot.exists()) {
-              sessionId = input;
-              startDisplay(input);
-            } else {
-              document.getElementById(
-                'session-entry-error')
-                .style.display = 'block';
-            }
-          });
-      });
-
-    document.getElementById('btn-change-session')
-      .addEventListener('click', showSessionEntry);
-
-    // Allow Enter key in session ID input
-    document.getElementById('session-id-input')
-      .addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          document.getElementById('btn-load-session')
-            .click();
-        }
-      });
-
-    if (!sessionId) {
-      showSessionEntry();
-    } else {
-      startDisplay(sessionId);
-    }
-
-    function initDisplay(sessionId) {
-
-      const dataPath = isPreview
-        ? `skillrealms/sessions/${sessionId}/draft`
-        : `skillrealms/sessions/${sessionId}/published`;
-
-      // Listen for published/draft state changes
-      onValue(ref(db, dataPath), (snapshot) => {
-        const data = snapshot.exists()
-          ? snapshot.val() : {};
-        updatePhase(data.phase || 'Phase1');
-        updateGoals(data.goalsOrder || [
-          'Have fun, and ensure others can also have fun.',
-          'Defeat Khaos.',
-          'Ensure everyone ends the game conscious.'
-        ]);
-        updateHealthVisibility(
-          data.showKhaosHealth || false
-        );
-        updateRoundDamageVisibility(
-          data.showRoundDamage || false,
-          undefined
-        );
-      });
-
-      // Ensure all data renders after DOM and Firebase
-      // are both fully ready
-      setTimeout(() => {
-        get(ref(db, dataPath)).then(snapshot => {
-          const data = snapshot.exists()
-            ? snapshot.val() : {};
-          updatePhase(data.phase || 'Phase1');
-          updateGoals(data.goalsOrder || [
-            'Have fun, and ensure others can also have fun.',
-            'Defeat Khaos.',
-            'Ensure everyone ends the game conscious.'
-          ]);
-        updateHealthVisibility(
-          data.showKhaosHealth || false
-        );
-        updateRoundDamageVisibility(
-          data.showRoundDamage || false,
-          undefined
-        );
-        });
-
-        get(ref(db,
-          `skillrealms/sessions/${sessionId}/published`))
-          .then(snapshot => {
-            if (!snapshot.exists()) return;
-            const pub = snapshot.val();
-            updateTargets(
-              pub.shootTargetNames  ||
-                pub.shootTargets    || [],
-              pub.lastRoundTargetNames ||
-                pub.lastRoundTargets || [],
-              _teamNames
-            );
-          });
-      }, 800);
-
-      // Listen for meta changes
-      onValue(
-        ref(db,
-          `skillrealms/sessions/${sessionId}/meta`),
-        (snapshot) => {
-          if (!snapshot.exists()) return;
-          const meta = snapshot.val();
-          updateRound(
-            meta.currentRound, meta.maxRounds
-          );
-          updateKhaosStage(meta.khaosVisualStage);
-          updateHealthBar(
-            meta.khaosCurrentHealth,
-            meta.khaosMaxHealth
-          );
-          updateRoundDamageVisibility(
-            meta.showRoundDamage || false,
-            meta.currentRoundDamage || 0
-          );
-        }
-      );
-
-      // Load team names first, then listen for targets
-      let _teamNames = {};
-
-      get(ref(db,
-        `skillrealms/sessions/${sessionId}/teams`))
-        .then(snapshot => {
-          if (snapshot.exists()) {
-            snapshot.forEach(child => {
-              const t = child.val();
-              if (t && t.teamName) {
-                // Key by both the Firebase key and
-                // the teamId field in case they differ
-                _teamNames[child.key] = t.teamName;
-                if (t.teamId) {
-                  _teamNames[t.teamId] = t.teamName;
-                }
-              }
-            });
-          }
-
-          // Only start listening for targets after
-          // team names are loaded
-          onValue(
-            ref(db,
-              `skillrealms/sessions/${sessionId}/published`),
-            (snapshot) => {
-              if (!snapshot.exists()) return;
-              const pub = snapshot.val();
-              updateTargets(
-                pub.shootTargetNames      ||
-                  pub.shootTargets        || [],
-                pub.lastRoundTargetNames  ||
-                  pub.lastRoundTargets    || [],
-                _teamNames
-              );
-            }
-          );
-        });
-    }
+    let _currentStage   = 'Healthy';
+    let _currentPhase   = 'Phase1';
+    let _currentTargets = [];
+    let _lastTargets    = [];
+    let _teamNamesCache = {};
 
     // --------------------------------------------------------
     // Phase instructions
@@ -1123,6 +956,10 @@
       }
     };
 
+    // --------------------------------------------------------
+    // Update functions
+    // --------------------------------------------------------
+
     function updatePhase(phase) {
       _currentPhase = phase || 'Phase1';
       updateKhaosArtwork();
@@ -1145,46 +982,21 @@
       if (phase === 'Phase3') {
         area.innerHTML = `
           <div class="phase-block">
-            <div class="phase-heading">
-              ${p.heading1}
-            </div>
+            <div class="phase-heading">${p.heading1}</div>
             <div class="phase-body">${p.body1}</div>
           </div>
           <div class="phase-block">
-            <div class="phase-heading">
-              ${p.heading2}
-            </div>
+            <div class="phase-heading">${p.heading2}</div>
             <div class="phase-body">${p.body2}</div>
             <div id="display-targets-inline"
-              class="targets-inline">
-            </div>
+              class="targets-inline"></div>
           </div>
           <div class="phase-block">
-            <div class="phase-heading">
-              ${p.heading3}
-            </div>
+            <div class="phase-heading">${p.heading3}</div>
             <div class="phase-body">${p.body3}</div>
           </div>
         `;
-      } else {
-        area.innerHTML = `
-          <div class="phase-block">
-            <div class="phase-heading">
-              ${p.heading1}
-            </div>
-            <div class="phase-body">${p.body1}</div>
-          </div>
-          <div class="phase-block">
-            <div class="phase-heading">
-              ${p.heading2}
-            </div>
-            <div class="phase-body">${p.body2}</div>
-          </div>
-        `;
-      }
-
-      // Re-render targets in inline position if Phase3
-      if (phase === 'Phase3') {
+        // Re-render targets
         const inlineEl =
           document.getElementById('display-targets-inline');
         if (inlineEl && _currentTargets.length > 0) {
@@ -1194,26 +1006,33 @@
             </div>`
           ).join('');
         }
+      } else {
+        area.innerHTML = `
+          <div class="phase-block">
+            <div class="phase-heading">${p.heading1}</div>
+            <div class="phase-body">${p.body1}</div>
+          </div>
+          <div class="phase-block">
+            <div class="phase-heading">${p.heading2}</div>
+            <div class="phase-body">${p.body2}</div>
+          </div>
+        `;
       }
     }
 
     function updateGoals(goals) {
       const container =
         document.getElementById('goals-display');
-      container.innerHTML = goals.map(g => `
-        <div class="goal-item">${escapeHtml(g)}</div>
-      `).join('');
+      if (!container) return;
+      container.innerHTML = goals.map(g =>
+        `<div class="goal-item">${escapeHtml(g)}</div>`
+      ).join('');
     }
 
     function updateRound(current, max) {
-      document.getElementById('display-round')
-        .textContent =
-        `${current} of ${max}`;
+      const el = document.getElementById('display-round');
+      if (el) el.textContent = `${current} of ${max}`;
     }
-
-    // Track current stage and phase for image switching
-    let _currentStage = 'Healthy';
-    let _currentPhase = 'Phase1';
 
     function updateKhaosArtwork() {
       const area =
@@ -1224,10 +1043,9 @@
 
       const stage =
         (_currentStage || 'Healthy').toLowerCase();
-      const isAttack = _currentPhase === 'Phase3';
+      const isAttack  = _currentPhase === 'Phase3';
       const isDefeated = stage === 'defeated';
 
-      // Update border colour to match stage
       const stageClasses = [
         'stage-healthy', 'stage-scratched',
         'stage-wounded', 'stage-serious',
@@ -1236,7 +1054,6 @@
       area.classList.remove(...stageClasses);
       area.classList.add(`stage-${stage}`);
 
-      // Select correct artwork file
       let src;
       if (isDefeated) {
         src = 'khaos-defeated.png';
@@ -1249,7 +1066,6 @@
       img.alt = `Khaos — ${_currentStage}${isAttack
         ? ' (attacking)' : ''}`;
 
-      // Update attack vignette
       const vignette =
         document.getElementById('attack-vignette');
       if (vignette) {
@@ -1271,11 +1087,12 @@
         ? Math.max(0, Math.min(100,
             (current / max) * 100))
         : 100;
-      document.getElementById('display-health-bar')
-        .style.width = `${pct}%`;
-      document.getElementById('display-health-value')
-        .textContent =
-        `${current} / ${max}`;
+      const bar =
+        document.getElementById('display-health-bar');
+      const val =
+        document.getElementById('display-health-value');
+      if (bar) bar.style.width = `${pct}%`;
+      if (val) val.textContent = `${current} / ${max}`;
     }
 
     function updateHealthVisibility(show) {
@@ -1297,12 +1114,6 @@
       }
     }
 
-
-    // Store current targets for inline re-render
-    let _currentTargets = [];
-    let _lastTargets    = [];
-    let _teamNamesCache = {};
-
     function updateTargets(current, last, teamNames) {
       if (teamNames) _teamNamesCache = teamNames;
       _currentTargets = current || [];
@@ -1314,19 +1125,14 @@
       const lastHeadingEl =
         document.getElementById('last-targets-heading');
 
-      // Resolve team ID to name
-      // If already a name (not an ID), return as-is
       function resolveName(id) {
         if (_teamNamesCache[id]) return _teamNamesCache[id];
-        // Check if it looks like a generated ID
-        // (short alphanumeric) or a real name
         const looksLikeId = /^[a-z0-9]{8,}$/.test(id);
         return looksLikeId
           ? (_teamNamesCache[id] || id)
           : id;
       }
 
-      // Update inline targets if Phase3 is active
       const inlineEl =
         document.getElementById('display-targets-inline');
       if (inlineEl) {
@@ -1338,12 +1144,10 @@
               </div>`
             ).join('');
         } else {
-          // No targets yet — show nothing
           inlineEl.innerHTML = '';
         }
       }
 
-      // Last round targets — shown on all screens
       if (_lastTargets.length > 0) {
         if (lastHeadingEl)
           lastHeadingEl.style.display = 'block';
@@ -1362,15 +1166,168 @@
       }
     }
 
-    } // end initDisplay
+    // --------------------------------------------------------
+    // Session entry
+    // --------------------------------------------------------
 
-    function escapeHtml(str) {
-      if (!str) return '';
-      return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    const params    =
+      new URLSearchParams(window.location.search);
+    const mode      = params.get('mode') || 'display';
+    const isPreview = mode === 'preview';
+
+    const urlSessionId    = params.get('session');
+    const storedSessionId =
+      localStorage.getItem('activeSessionId');
+    let sessionId = urlSessionId || storedSessionId;
+
+    function showSessionEntry() {
+      document.getElementById('session-entry-overlay')
+        .classList.remove('hidden');
+      document.getElementById('btn-change-session')
+        .classList.add('hidden');
+    }
+
+    function startDisplay(sid) {
+      document.getElementById('session-entry-overlay')
+        .classList.add('hidden');
+      document.getElementById('btn-change-session')
+        .classList.remove('hidden');
+
+      const dataPath = isPreview
+        ? `skillrealms/sessions/${sid}/draft`
+        : `skillrealms/sessions/${sid}/published`;
+
+      // Listen for published/draft state changes
+      onValue(ref(db, dataPath), (snapshot) => {
+        const data = snapshot.exists()
+          ? snapshot.val() : {};
+        updatePhase(data.phase || 'Phase1');
+        updateGoals(data.goalsOrder || [
+          'Have fun, and ensure others can also have fun.',
+          'Defeat Khaos.',
+          'Ensure everyone ends the game conscious.'
+        ]);
+        updateHealthVisibility(
+          data.showKhaosHealth || false
+        );
+        updateRoundDamageVisibility(
+          data.showRoundDamage || false,
+          undefined
+        );
+      });
+
+      // Listen for meta changes
+      onValue(
+        ref(db, `skillrealms/sessions/${sid}/meta`),
+        (snapshot) => {
+          if (!snapshot.exists()) return;
+          const meta = snapshot.val();
+          updateRound(
+            meta.currentRound, meta.maxRounds
+          );
+          updateKhaosStage(meta.khaosVisualStage);
+          updateHealthBar(
+            meta.khaosCurrentHealth,
+            meta.khaosMaxHealth
+          );
+          updateRoundDamageVisibility(
+            meta.showRoundDamage || false,
+            meta.currentRoundDamage || 0
+          );
+        }
+      );
+
+      // Load team names then listen for targets
+      let _teamNames = {};
+      get(ref(db, `skillrealms/sessions/${sid}/teams`))
+        .then(snapshot => {
+          if (snapshot.exists()) {
+            snapshot.forEach(child => {
+              const t = child.val();
+              if (t && t.teamName) {
+                _teamNames[child.key] = t.teamName;
+                if (t.teamId) {
+                  _teamNames[t.teamId] = t.teamName;
+                }
+              }
+            });
+          }
+
+          onValue(
+            ref(db,
+              `skillrealms/sessions/${sid}/published`),
+            (snapshot) => {
+              if (!snapshot.exists()) return;
+              const pub = snapshot.val();
+              updateTargets(
+                pub.shootTargetNames  ||
+                  pub.shootTargets    || [],
+                pub.lastRoundTargetNames ||
+                  pub.lastRoundTargets || [],
+                _teamNames
+              );
+            }
+          );
+        });
+
+      // Fallback initial render
+      setTimeout(() => {
+        get(ref(db, dataPath)).then(snapshot => {
+          const data = snapshot.exists()
+            ? snapshot.val() : {};
+          updatePhase(data.phase || 'Phase1');
+          updateGoals(data.goalsOrder || [
+            'Have fun, and ensure others can also have fun.',
+            'Defeat Khaos.',
+            'Ensure everyone ends the game conscious.'
+          ]);
+          updateHealthVisibility(
+            data.showKhaosHealth || false
+          );
+          updateRoundDamageVisibility(
+            data.showRoundDamage || false,
+            undefined
+          );
+        });
+      }, 800);
+    }
+
+    document.getElementById('btn-load-session')
+      .addEventListener('click', () => {
+        const input =
+          document.getElementById('session-id-input')
+            .value.trim();
+        if (!input) return;
+
+        get(ref(db,
+          `skillrealms/sessions/${input}/meta`))
+          .then(snapshot => {
+            if (snapshot.exists()) {
+              sessionId = input;
+              startDisplay(input);
+            } else {
+              document.getElementById(
+                'session-entry-error')
+                .style.display = 'block';
+            }
+          });
+      });
+
+    document.getElementById('btn-change-session')
+      .addEventListener('click', showSessionEntry);
+
+    document.getElementById('session-id-input')
+      .addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          document.getElementById('btn-load-session')
+            .click();
+        }
+      });
+
+    if (!sessionId) {
+      showSessionEntry();
+    } else {
+      startDisplay(sessionId);
     }
 
   </script>
