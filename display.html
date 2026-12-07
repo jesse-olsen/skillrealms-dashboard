@@ -83,7 +83,8 @@
     }
 
     .display-logo {
-      width: 20vw;
+      width: 100%;
+      max-width: 18vw;
       height: auto;
       display: block;
       animation: logo-shine 8s ease-in-out infinite 3s;
@@ -122,7 +123,7 @@
 
     .goals-heading {
       font-family: 'Share Tech Mono', monospace;
-      font-size: 1.1vw;
+      font-size: clamp(0.7rem, 1.1vw, 1.1rem);
       text-transform: uppercase;
       letter-spacing: 0.1em;
       color: var(--pink);
@@ -138,7 +139,7 @@
 
     .goal-item {
       font-family: 'Inter', sans-serif;
-      font-size: 1.3vw;
+      font-size: clamp(0.75rem, 1.3vw, 1.3rem);
       color: var(--off-white);
       line-height: 1.4;
       padding: 0.8vh 1vw;
@@ -154,7 +155,7 @@
 
     .round-label {
       font-family: 'Share Tech Mono', monospace;
-      font-size: 1.1vw;
+      font-size: clamp(0.7rem, 1.1vw, 1.1rem);
       text-transform: uppercase;
       letter-spacing: 0.1em;
       color: var(--pink);
@@ -162,7 +163,7 @@
 
     .round-value {
       font-family: 'Share Tech Mono', monospace;
-      font-size: 3vw;
+      font-size: clamp(1.2rem, 3vw, 3rem);
       color: var(--teal);
       line-height: 1;
       letter-spacing: 0.05em;
@@ -170,7 +171,7 @@
 
     .phase-label {
       font-family: 'Share Tech Mono', monospace;
-      font-size: 1.1vw;
+      font-size: clamp(0.7rem, 1.1vw, 1.1rem);
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--off-white);
@@ -222,7 +223,7 @@
     .phase-heading {
       font-family: 'Fraunces', serif;
       font-weight: 700;
-      font-size: 2.8vw;
+      font-size: clamp(1.2rem, 2.8vw, 2.8rem);
       color: var(--white);
       line-height: 1.1;
       margin-bottom: 0.6vh;
@@ -230,7 +231,7 @@
 
     .phase-body {
       font-family: 'Inter', sans-serif;
-      font-size: 1.6vw;
+      font-size: clamp(0.85rem, 1.6vw, 1.6rem);
       color: var(--off-white);
       line-height: 1.5;
     }
@@ -270,7 +271,7 @@
     .khaos-name-main {
       font-family: 'Fraunces', serif;
       font-weight: 700;
-      font-size: 2.5vw;
+      font-size: clamp(1rem, 2.5vw, 2.5rem);
       color: var(--white);
       letter-spacing: 0.05em;
       animation: khaos-pulse 9s ease-in-out infinite;
@@ -279,7 +280,7 @@
     }
 
     .khaos-name-sub {
-      font-size: 1.4vw;
+      font-size: clamp(0.7rem, 1.4vw, 1.4rem);
       color: var(--pink);
       white-space: normal;
       word-break: keep-all;
@@ -343,7 +344,7 @@
 
     .khaos-health-label {
       font-family: 'Share Tech Mono', monospace;
-      font-size: 1vw;
+      font-size: clamp(0.65rem, 1vw, 1rem);
       text-transform: uppercase;
       letter-spacing: 0.1em;
       color: var(--pink);
@@ -351,7 +352,7 @@
 
     .khaos-health-value {
       font-family: 'Share Tech Mono', monospace;
-      font-size: 2.2vw;
+      font-size: clamp(1rem, 2.2vw, 2.2rem);
       color: var(--teal);
       letter-spacing: 0.05em;
     }
@@ -390,13 +391,13 @@
     .target-name {
       font-family: 'Fraunces', serif;
       font-weight: 700;
-      font-size: 1.8vw;
+      font-size: clamp(0.9rem, 1.8vw, 1.8rem);
       color: var(--peach);
     }
 
     .last-targets-heading {
       font-family: 'Share Tech Mono', monospace;
-      font-size: 0.85vw;
+      font-size: clamp(0.6rem, 0.85vw, 0.85rem);
       text-transform: uppercase;
       letter-spacing: 0.1em;
       color: var(--purple);
@@ -405,7 +406,7 @@
 
     .last-target-name {
       font-family: 'Share Tech Mono', monospace;
-      font-size: 1vw;
+      font-size: clamp(0.65rem, 1vw, 1rem);
       color: var(--pink);
     }
 
@@ -420,7 +421,7 @@
     .target-name-inline {
       font-family: 'Fraunces', serif;
       font-weight: 700;
-      font-size: 2vw;
+      font-size: clamp(0.9rem, 2vw, 2rem);
       color: var(--peach);
       line-height: 1.2;
       background: rgba(247, 154, 111, 0.15);
@@ -430,7 +431,7 @@
     }
 
     .target-name-inline.muted {
-      font-size: 1.4vw;
+      font-size: clamp(0.75rem, 1.4vw, 1.4rem);
       opacity: 0.5;
       background: none;
       border-color: transparent;
