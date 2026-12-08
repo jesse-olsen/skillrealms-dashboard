@@ -125,45 +125,75 @@ function createSession() {
     .value.trim();
   const date = document.getElementById('input-session-date')
     .value.trim();
+  const customId = document.getElementById('input-session-id')
+    .value.trim();
 
   if (!name) {
     alert('Please enter a session name.');
     return;
   }
 
-  // Check for duplicate session names (case-insensitive)
+  // Validate custom ID if provided
+  if (customId) {
+    const validId = /^[a-zA-Z0-9-]+$/.test(customId);
+    if (!validId) {
+      alert(
+        'Session ID can only contain letters, ' +
+        'numbers, and hyphens.'
+      );
+      return;
+    }
+  }
+
   const { _db: db, _ref: ref, _get: get } = window;
 
   get(ref(db, 'skillrealms/sessions'))
     .then(snapshot => {
       if (snapshot.exists()) {
-        let duplicate = false;
+        let duplicateName = false;
+        let duplicateId   = false;
+
         snapshot.forEach(child => {
           const meta = child.val().meta;
-          if (meta && meta.sessionName &&
-              meta.sessionName.trim().toLowerCase() ===
-                name.trim().toLowerCase()) {
-            duplicate = true;
+          if (meta) {
+            if (meta.sessionName &&
+                meta.sessionName.trim().toLowerCase() ===
+                  name.trim().toLowerCase()) {
+              duplicateName = true;
+            }
+            if (customId &&
+                child.key.toLowerCase() ===
+                  customId.toLowerCase()) {
+              duplicateId = true;
+            }
           }
         });
-        if (duplicate) {
+
+        if (duplicateName) {
           alert(
             'A session with this name already exists. ' +
             'Please choose a different name.'
           );
           return;
         }
+        if (duplicateId) {
+          alert(
+            'A session with this ID already exists. ' +
+            'Please choose a different ID.'
+          );
+          return;
+        }
       }
-      proceedCreateSession(name, date);
+      proceedCreateSession(name, date, customId);
     })
     .catch(err =>
-      alert('Error checking session name: ' + err.message)
+      alert('Error checking session: ' + err.message)
     );
 }
 
-function proceedCreateSession(name, date) {
+function proceedCreateSession(name, date, customId) {
 
-  const sessionId   = generateId();
+  const sessionId = customId || generateId();
   const sessionData = {
     sessionId,
     sessionName:           name,
@@ -218,6 +248,7 @@ function proceedCreateSession(name, date) {
       document.getElementById('new-session-form')
         .classList.add('hidden');
       document.getElementById('input-session-name').value = '';
+      document.getElementById('input-session-id').value = '';
       loadSessions();
     })
     .catch(err =>
@@ -350,6 +381,101 @@ function resumeSession(sessionId) {
         ? 'setup' : 'damage';
       switchTab(targetTab);
     });
+}
+
+function changeSessionId() {
+  const currentId = window._activeSessionId;
+  const newId = prompt(
+    'Enter a new Session ID.\n\n' +
+    'Letters, numbers, and hyphens only.\n\n' +
+    'Warning: any display screens currently connected ' +
+    'to this session will need to be reconnected using ' +
+    'the new ID.\n\n' +
+    'Current ID: ' + currentId
+  );
+
+  if (!newId) return;
+
+  const trimmed = newId.trim();
+
+  if (!/^[a-zA-Z0-9-]+$/.test(trimmed)) {
+    alert(
+      'Session ID can only contain letters, ' +
+      'numbers, and hyphens.'
+    );
+    return;
+  }
+
+  if (trimmed === currentId) {
+    alert('That is already the current Session ID.');
+    return;
+  }
+
+  const { _db: db, _ref: ref, _get: get,
+          _set: set, _remove: remove } = window;
+
+  // Check for duplicate ID
+  get(ref(db, `skillrealms/sessions/${trimmed}`))
+    .then(snapshot => {
+      if (snapshot.exists()) {
+        alert(
+          'A session with this ID already exists. ' +
+          'Please choose a different ID.'
+        );
+        return;
+      }
+
+      // Read entire session data
+      return get(ref(db,
+        `skillrealms/sessions/${currentId}`))
+        .then(sessionSnap => {
+          if (!sessionSnap.exists()) return;
+          const sessionData = sessionSnap.val();
+
+          // Update sessionId in meta
+          if (sessionData.meta) {
+            sessionData.meta.sessionId = trimmed;
+          }
+
+          // Write to new ID
+          return set(
+            ref(db, `skillrealms/sessions/${trimmed}`),
+            sessionData
+          );
+        })
+        .then(() =>
+          // Delete old ID
+          remove(ref(db,
+            `skillrealms/sessions/${currentId}`))
+        )
+        .then(() => {
+          window._activeSessionId = trimmed;
+          localStorage.setItem('activeSessionId', trimmed);
+
+          const setupSessionId =
+            document.getElementById('setup-session-id');
+          if (setupSessionId)
+            setupSessionId.textContent = trimmed;
+
+          const battleSessionName =
+            document.getElementById('battle-session-name');
+          if (battleSessionName) {
+            battleSessionName.innerHTML =
+              `${escapeHtml(sessionData.meta.sessionName)} ` +
+              `<span class="session-id-label">` +
+              `(ID ${trimmed})</span>`;
+          }
+
+          alert(
+            'Session ID changed to: ' + trimmed + '\n\n' +
+            'Any display screens will need to be ' +
+            'reconnected using the new ID.'
+          );
+        });
+    })
+    .catch(err =>
+      alert('Error changing Session ID: ' + err.message)
+    );
 }
 
 function reactivateSession(sessionId) {
@@ -883,6 +1009,10 @@ function loadSetupTab(meta) {
     meta.sessionName;
   document.getElementById('setup-session-date').textContent =
     meta.date;
+  const setupSessionId =
+    document.getElementById('setup-session-id');
+  if (setupSessionId)
+    setupSessionId.textContent = window._activeSessionId;
 
   const difficultyInput =
     document.getElementById('input-difficulty');

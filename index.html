@@ -167,8 +167,23 @@
               placeholder="e.g. MBA Cohort A — Week 3" />
           </div>
           <div class="form-row">
-            <label class="label" for="input-session-date">Date</label>
+            <label class="label" for="input-session-date">
+              Date
+            </label>
             <input type="text" id="input-session-date" />
+          </div>
+          <div class="form-row">
+            <label class="label" for="input-session-id">
+              Session ID (optional)
+            </label>
+            <input type="text" id="input-session-id"
+              placeholder="e.g. mba-week3"
+              style="max-width:240px;" />
+            <p class="body-text muted mt-1"
+              style="font-size:0.85rem;">
+              Letters, numbers, and hyphens only.
+              Leave blank to generate automatically.
+            </p>
           </div>
           <div class="form-actions">
             <button class="btn-primary" id="btn-create-session">
@@ -232,6 +247,18 @@
               <div>
                 <span class="label">Date</span>
                 <span class="body-text" id="setup-session-date">—</span>
+              </div>
+              <div>
+                <span class="label">Session ID</span>
+                <div class="flex align-center gap-1">
+                  <span class="body-text session-id-label"
+                    id="setup-session-id">—</span>
+                  <button class="btn-secondary btn-small"
+                    id="btn-change-session-id"
+                    onclick="changeSessionId()">
+                    Change
+                  </button>
+                </div>
               </div>
             </div>
           </div>

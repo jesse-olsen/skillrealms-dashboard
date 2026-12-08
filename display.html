@@ -722,6 +722,38 @@
       border-color: var(--off-white);
     }
 
+    /* --- QR Code --- */
+    .qr-container {
+      position: fixed;
+      bottom: 1.5vh;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4vh;
+      z-index: 10;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(131, 109, 177, 0.4);
+      border-radius: 6px;
+      padding: 0.6vh 0.8vw;
+    }
+
+    .qr-container canvas,
+    .qr-container img {
+      width: 80px !important;
+      height: 80px !important;
+      border-radius: 4px;
+    }
+
+    .qr-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65vw;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--purple);
+    }
+
     .hidden { display: none; }
 
   </style>
@@ -799,6 +831,14 @@
     title="Change session">
     ⇄
   </button>
+
+  <!-- QR Code -->
+  <div id="qr-container"
+    class="qr-container hidden"
+    title="Scan to open display on your device">
+    <div id="qr-code"></div>
+    <div class="qr-label">Scan to join</div>
+  </div>
 
   <div class="display-root">
 
@@ -893,6 +933,9 @@
     </div>
 
   </div>
+
+  <!-- QR Code library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <!-- Firebase SDK -->
   <script type="module">
@@ -1242,6 +1285,7 @@
         .classList.add('hidden');
       document.getElementById('btn-change-session')
         .classList.remove('hidden');
+      generateQRCode(sid);
 
       const dataPath = isPreview
         ? `skillrealms/sessions/${sid}/draft`
@@ -1378,6 +1422,36 @@
       showSessionEntry();
     } else {
       startDisplay(sessionId);
+    }
+
+    function generateQRCode(sid) {
+      const qrEl = document.getElementById('qr-code');
+      const qrContainer =
+        document.getElementById('qr-container');
+      if (!qrEl || !qrContainer) return;
+
+      // Build the display URL
+      const baseUrl = window.location.href
+        .split('?')[0];
+      const displayUrl = `${baseUrl}?session=${sid}`;
+
+      // Clear any existing QR code
+      qrEl.innerHTML = '';
+
+      try {
+        new QRCode(qrEl, {
+          text:           displayUrl,
+          width:          80,
+          height:         80,
+          colorDark:      '#EFEEED',
+          colorLight:     '#193059',
+          correctLevel:   QRCode.CorrectLevel.M
+        });
+        qrContainer.classList.remove('hidden');
+      } catch(e) {
+        // QR library not available — hide container
+        qrContainer.classList.add('hidden');
+      }
     }
 
   </script>
