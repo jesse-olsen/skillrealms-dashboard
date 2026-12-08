@@ -264,7 +264,7 @@ h3 { font-size: 1.2rem; margin-bottom: 0.75rem; }
 /* --- Damage Entry Table --- */
 .damage-table-header {
   display: grid;
-  grid-template-columns: 2rem 1fr 80px 120px;
+  grid-template-columns: 2rem 1fr 80px 120px 120px;
   gap: 0.75rem;
   align-items: center;
   padding-bottom: 0.5rem;
@@ -274,7 +274,7 @@ h3 { font-size: 1.2rem; margin-bottom: 0.75rem; }
 
 .damage-row {
   display: grid;
-  grid-template-columns: 2rem 1fr 80px 120px;
+  grid-template-columns: 2rem 1fr 80px 120px 120px;
   gap: 0.75rem;
   align-items: center;
   padding: 0.4rem 0;
@@ -1247,9 +1247,10 @@ input:disabled {
   }
 
   .damage-row {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
+    display: grid;
+    grid-template-columns: 1fr 120px;
+    gap: 0.5rem;
+    align-items: center;
     padding: 0.75rem 0;
     border-bottom: 1px solid rgba(131, 109, 177, 0.3);
   }
@@ -1264,23 +1265,15 @@ input:disabled {
     font-size: 1rem;
     font-weight: 600;
     color: var(--white);
+    display: inline;
   }
 
-  .damage-team-number {
-    font-weight: 600;
-    color: var(--pink);
+  .damage-player-count {
+    display: none;
   }
 
-  .damage-player-count::before {
-    content: 'Players: ';
-    color: var(--pink);
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 0.78rem;
-    text-transform: uppercase;
-  }
-
-  .damage-per-capita::before {
-    content: '';
+  .damage-per-capita {
+    display: none;
   }
 
   /* Team rows */

@@ -1745,6 +1745,10 @@ function renderDamageRows(currentRound) {
           data-teamid="${team.teamId}"
           ${_damageSubmitted ? 'disabled' : ''}
         />
+        <span class="damage-per-capita"
+          data-pc="${team.teamId}">
+          ${perCapita}
+        </span>
       `;
       container.appendChild(row);
 
@@ -1773,7 +1777,11 @@ function renderDamageRows(currentRound) {
         input.disabled = _damageSubmitted;
       }
 
-      // Nothing extra to update in existing rows
+      // Always update per-capita
+      const pcEl = container.querySelector(
+        `[data-pc="${team.teamId}"]`
+      );
+      if (pcEl) pcEl.textContent = perCapita;
     }
   });
 
