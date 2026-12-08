@@ -49,17 +49,26 @@
       color: var(--off-white);
     }
 
-    .display-header-mobile { display: none; }
-    .display-header-desktop { display: flex; }
-
-    /* --- Mobile Layout --- */
     @media (max-width: 768px) {
-      html, body {
+      html {
+        height: auto;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+
+      body {
         height: auto;
         min-height: 100vh;
         overflow-y: auto;
         overflow-x: hidden;
       }
+    }
+
+    .display-header-mobile { display: none; }
+    .display-header-desktop { display: flex; }
+
+    /* --- Mobile Layout --- */
+    @media (max-width: 768px) {
 
       .display-header-mobile {
         display: flex !important;
@@ -74,12 +83,14 @@
       }
 
       .display-root {
-        display: flex;
-        flex-direction: column;
-        height: auto;
+        display: flex !important;
+        flex-direction: column !important;
+        height: auto !important;
         min-height: 100vh;
-        overflow: visible;
+        overflow: visible !important;
         width: 100%;
+        grid-template-columns: none !important;
+        grid-template-rows: none !important;
       }
 
       /* Header — full reflow for mobile */
