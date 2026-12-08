@@ -1512,7 +1512,23 @@ function renderDamageRows(currentRound) {
   const container =
     document.getElementById('damage-rows-container');
 
+  // Track which team's input is currently focused
+  const focusedTeamId = document.activeElement
+    ? document.activeElement.dataset.teamid
+    : null;
+
   let roundTotal = 0;
+  let needsRebuild = false;
+
+  // Check if we need to add or remove rows
+  const existingRows = container.querySelectorAll('.damage-row');
+  if (existingRows.length !== _teams.length) {
+    needsRebuild = true;
+  }
+
+  if (needsRebuild) {
+    container.innerHTML = '';
+  }
 
   _teams.forEach(team => {
     const entry       = _damageEntries[team.teamId] || {};
@@ -1527,7 +1543,6 @@ function renderDamageRows(currentRound) {
       roundTotal += entry.damageReported || 0;
     }
 
-    // Check if row already exists
     let row = container.querySelector(
       `.damage-row[data-teamid="${team.teamId}"]`
     );
@@ -1583,8 +1598,15 @@ function renderDamageRows(currentRound) {
         });
       }
     } else {
-      // Row exists — only update per-capita and indicator
-      // Do not touch the input field
+      // Row exists — update input value only if
+      // this field is not currently focused
+      const input = row.querySelector('input');
+      if (input && team.teamId !== focusedTeamId) {
+        input.value = damage;
+        input.disabled = _damageSubmitted;
+      }
+
+      // Always update per-capita and indicator
       const pcEl = container.querySelector(
         `[data-pc="${team.teamId}"]`
       );
@@ -1597,11 +1619,6 @@ function renderDamageRows(currentRound) {
         riEl.textContent = hasReported ? '✓' : '—';
         riEl.className = `reported-indicator ${hasReported
           ? 'reported-yes' : 'reported-no'}`;
-      }
-
-      const input = row.querySelector('input');
-      if (input) {
-        input.disabled = _damageSubmitted;
       }
     }
   });
