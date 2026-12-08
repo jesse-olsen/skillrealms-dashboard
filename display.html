@@ -697,13 +697,13 @@
       color: var(--white);
     }
 
-    /* Stage placeholder colours */
-    .stage-healthy   { background: var(--teal); }
-    .stage-scratched { background: var(--blue); }
-    .stage-wounded   { background: var(--peach); }
-    .stage-serious   { background: var(--magenta); }
-    .stage-critical  { background: var(--orange); }
-    .stage-defeated  { background: var(--purple); }
+    /* Stage colours — border only, no background */
+    .stage-healthy   { border: none; }
+    .stage-scratched { border: none; }
+    .stage-wounded   { border: none; }
+    .stage-serious   { border: none; }
+    .stage-critical  { border: none; }
+    .stage-defeated  { border: none; }
 
     /* --- Bottom Bar --- */
     .bottom-bar {
@@ -1092,7 +1092,7 @@
     /* --- Phase Indicator --- */
     .phase-indicator {
       font-family: 'Share Tech Mono', monospace;
-      font-size: clamp(0.7rem, 1vw, 1rem);
+      font-size: clamp(0.9rem, 1.4vw, 1.4rem);
       text-transform: uppercase;
       letter-spacing: 0.1em;
       color: var(--pink);
