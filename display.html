@@ -372,35 +372,45 @@
       .deco-shape-circle {
         width: 20vw;
         height: 20vw;
-        opacity: 0.25;
+        opacity: 0.15;
       }
 
       .deco-shape-square {
         width: 15vw;
         height: 15vw;
-        opacity: 0.15;
+        opacity: 0.1;
       }
 
       .deco-shape-triangle {
         width: 20vw;
         height: 20vw;
-        opacity: 0.2;
+        opacity: 0.12;
       }
 
       .deco-shape-pentagon {
         width: 18vw;
         height: 18vw;
-        opacity: 0.12;
+        opacity: 0.08;
       }
 
       .deco-grid-pink {
-        opacity: 0.2;
+        opacity: 0.15;
         height: 15%;
       }
 
       /* Keep vignette hidden on mobile */
       .attack-vignette {
         display: none;
+      }
+
+      /* Orange border for Phase 3 on mobile */
+      .phase-instruction-area.phase3-active {
+        border: 3px solid var(--orange);
+        border-radius: 8px;
+        padding: 3vw;
+        background: rgba(241, 90, 34, 0.05);
+        transition: border-color 0.8s ease,
+                    background 0.8s ease;
       }
 
       .countdown-display {
@@ -1770,6 +1780,13 @@
       const area =
         document.getElementById('phase-instruction-area');
       if (!area) return;
+
+      // Add orange border on mobile for Phase 3
+      if (phase === 'Phase3') {
+        area.classList.add('phase3-active');
+      } else {
+        area.classList.remove('phase3-active');
+      }
 
       const phaseLabels = {
         Phase1: 'Phase 1: Plan & Wait',
