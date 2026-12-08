@@ -853,12 +853,22 @@
     }
 
     /* --- Local Time --- */
+    .local-time-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(0.55rem, 0.85vw, 0.85rem);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--purple);
+      margin-top: 1vh;
+      opacity: 0.8;
+    }
+
     .local-time-display {
       font-family: 'Share Tech Mono', monospace;
       font-size: clamp(1rem, 2.2vw, 2.2rem);
-      color: var(--teal);
+      color: var(--purple);
       letter-spacing: 0.05em;
-      margin-top: 0.5vh;
+      opacity: 0.8;
     }
 
     /* --- Countdown Timer --- */
@@ -972,8 +982,7 @@
 
   <!-- Broadcast Message Overlay -->
   <div id="broadcast-overlay"
-    style="display:none;
-      position:fixed;
+    style="position:fixed;
       top:0;left:0;
       width:100vw;height:100vh;
       background:rgba(0,0,0,0.85);
@@ -987,7 +996,17 @@
       border-radius:12px;
       padding:4vh 4vw;
       max-width:80vw;
-      text-align:center;">
+      text-align:center;
+      display:flex;
+      flex-direction:column;
+      gap:2vh;">
+      <div style="font-family:'Share Tech Mono',monospace;
+        font-size:clamp(0.7rem,1.2vw,1.2rem);
+        text-transform:uppercase;
+        letter-spacing:0.1em;
+        color:var(--pink);">
+        Message from the GM
+      </div>
       <div id="broadcast-message-text"
         style="font-family:'Fraunces',serif;
           font-weight:700;
@@ -1071,6 +1090,11 @@
         <div class="round-value" id="display-round">—</div>
         <div class="phase-label"
           id="display-phase-label">—</div>
+        <div class="local-time-label"
+          id="local-time-label"
+          style="display:none;">
+          Local Time in the Real World
+        </div>
         <div class="local-time-display"
           id="local-time-display"
           style="display:none;">—</div>
@@ -1460,12 +1484,16 @@
     function updateLocalTime() {
       const el =
         document.getElementById('local-time-display');
+      const label =
+        document.getElementById('local-time-label');
       if (!el) return;
       if (!_showLocalTime) {
         el.style.display = 'none';
+        if (label) label.style.display = 'none';
         return;
       }
       el.style.display = 'block';
+      if (label) label.style.display = 'block';
       const now = new Date();
       let hours = now.getHours();
       const minutes =
@@ -1742,43 +1770,80 @@
         ? `skillrealms/sessions/${sid}/draft`
         : `skillrealms/sessions/${sid}/published`;
 
-      onValue(ref(db, dataPath), (snapshot) => {
-        const data = snapshot.exists()
-          ? snapshot.val() : {};
-        updatePhase(data.phase || 'Phase1');
-        updateGoals(data.goalsOrder || [
-          'Have fun, and ensure others can also have fun.',
-          'Defeat Khaos.',
-          'Ensure everyone ends the game conscious.'
-        ]);
-        updateHealthVisibility(
-          data.showKhaosHealth || false
-        );
-        updateRoundDamageVisibility(
-          data.showRoundDamage || false,
-          undefined,
-          undefined
-        );
+      // Always listen to published for phase
+      onValue(ref(db,
+        `skillrealms/sessions/${sid}/published`),
+        (snapshot) => {
+          if (!snapshot.exists()) return;
+          const pub = snapshot.val();
+          updatePhase(pub.phase || 'Phase1');
 
-        // Local time
-        _showLocalTime =
-          data.showLocalTime !== undefined
-            ? data.showLocalTime : true;
-        _timeFormat = data.timeFormat || '24';
-        updateLocalTime();
+          if (!isPreview) {
+            // Live display reads all settings
+            // from published
+            updateGoals(pub.goalsOrder || [
+              'Have fun, and ensure others can also have fun.',
+              'Defeat Khaos.',
+              'Ensure everyone ends the game conscious.'
+            ]);
+            updateHealthVisibility(
+              pub.showKhaosHealth || false
+            );
+            updateRoundDamageVisibility(
+              pub.showRoundDamage || false,
+              pub.currentRoundDamage || 0,
+              pub.lastRoundDamage || 0
+            );
+            _showLocalTime =
+              pub.showLocalTime !== undefined
+                ? pub.showLocalTime : true;
+            _timeFormat = pub.timeFormat || '24';
+            updateLocalTime();
+            updateCountdownVisibility(
+              pub.showCountdown || false,
+              pub.countdown || null
+            );
+            updateBroadcastMessage(
+              pub.broadcastActive || false,
+              pub.broadcastMessage || ''
+            );
+          }
+        }
+      );
 
-        // Countdown
-        updateCountdownVisibility(
-          data.showCountdown || false,
-          data.countdown || null
+      if (isPreview) {
+        // Preview reads visibility settings from draft
+        onValue(ref(db,
+          `skillrealms/sessions/${sid}/draft`),
+          (snapshot) => {
+            if (!snapshot.exists()) return;
+            const draft = snapshot.val();
+            updateGoals(draft.goalsOrder || [
+              'Have fun, and ensure others can also have fun.',
+              'Defeat Khaos.',
+              'Ensure everyone ends the game conscious.'
+            ]);
+            updateHealthVisibility(
+              draft.showKhaosHealth || false
+            );
+            updateRoundDamageVisibility(
+              draft.showRoundDamage || false,
+              undefined,
+              undefined
+            );
+            _showLocalTime =
+              draft.showLocalTime !== undefined
+                ? draft.showLocalTime : true;
+            _timeFormat = draft.timeFormat || '24';
+            updateLocalTime();
+            updateCountdownVisibility(
+              draft.showCountdown || false,
+              null
+            );
+            updateBroadcastMessage(false, '');
+          }
         );
-
-        // Broadcast message
-        updateBroadcastMessage(
-          data.broadcastActive || false,
-          data.broadcastMessage || ''
-        );
-      });
+      }
 
       onValue(
         ref(db, `skillrealms/sessions/${sid}/meta`),

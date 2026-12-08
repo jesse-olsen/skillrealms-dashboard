@@ -3356,12 +3356,13 @@ function loadDisplayTab(meta) {
   );
 
   // Set preview URL with session ID
-  // Use display mode so preview reflects live phase
+  // Use preview mode so draft visibility settings
+  // are shown while live phase is reflected
   const previewFrame =
     document.getElementById('display-preview-frame');
   if (previewFrame && sessionId) {
     previewFrame.src =
-      `display.html?session=${sessionId}`;
+      `display.html?mode=preview&session=${sessionId}`;
   }
 }
 
