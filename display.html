@@ -160,6 +160,19 @@
         overflow: visible;
         height: auto;
         flex: none;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      .goals-area {
+        overflow: visible;
+        height: auto;
+        flex: none;
+      }
+
+      #goals-display {
+        overflow: visible;
+        height: auto;
       }
 
       .logo-area {
@@ -205,6 +218,40 @@
         overflow: visible;
         height: auto;
         flex: none;
+        width: 100%;
+        box-sizing: border-box;
+        grid-template-rows: none;
+      }
+
+      .khaos-area {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4vw;
+        overflow: visible;
+        height: auto;
+        width: 100%;
+      }
+
+      .phase-instruction-area {
+        overflow: visible;
+        height: auto;
+        max-height: none;
+        width: 100%;
+        padding-top: 0;
+      }
+
+      .bottom-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4vw;
+        padding-top: 4vw;
+        height: auto;
+        width: 100%;
+      }
+
+      .bottom-bar::before {
+        display: none;
       }
 
       .khaos-area {
