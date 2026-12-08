@@ -3073,10 +3073,18 @@ function fisherYatesShuffle(array) {
 }
 
 function restoreSession(sessionId, targetTab) {
-  // Poll until Firebase is ready
+  // Hide tab content while loading
+  const tabContent =
+    document.querySelector('.tab-content');
+  if (tabContent) tabContent.style.visibility = 'hidden';
+
   const attemptRestore = (attemptsLeft) => {
     if (!window._db || !window._ref || !window._get) {
-      if (attemptsLeft <= 0) return;
+      if (attemptsLeft <= 0) {
+        if (tabContent)
+          tabContent.style.visibility = 'visible';
+        return;
+      }
       setTimeout(() => attemptRestore(attemptsLeft - 1), 200);
       return;
     }
@@ -3085,7 +3093,11 @@ function restoreSession(sessionId, targetTab) {
 
     get(ref(db, `skillrealms/sessions/${sessionId}/meta`))
       .then(snapshot => {
-        if (!snapshot.exists()) return;
+        if (!snapshot.exists()) {
+          if (tabContent)
+            tabContent.style.visibility = 'visible';
+          return;
+        }
         const meta = snapshot.val();
 
         window._activeSessionId     = sessionId;
@@ -3104,12 +3116,19 @@ function restoreSession(sessionId, targetTab) {
             ? 'setup' : 'damage';
           switchTab(defaultTab);
         }
+
+        // Reveal content after session is loaded
+        if (tabContent)
+          tabContent.style.visibility = 'visible';
       })
       .catch(() => {
         if (attemptsLeft > 0) {
           setTimeout(
             () => attemptRestore(attemptsLeft - 1), 200
           );
+        } else {
+          if (tabContent)
+            tabContent.style.visibility = 'visible';
         }
       });
   };
