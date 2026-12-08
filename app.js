@@ -1745,15 +1745,6 @@ function renderDamageRows(currentRound) {
           data-teamid="${team.teamId}"
           ${_damageSubmitted ? 'disabled' : ''}
         />
-        <span class="damage-per-capita"
-          data-pc="${team.teamId}">
-          ${perCapita}
-        </span>
-        <span class="reported-indicator ${hasReported
-          ? 'reported-yes' : 'reported-no'}"
-          data-ri="${team.teamId}">
-          ${hasReported ? '✓' : '—'}
-        </span>
       `;
       container.appendChild(row);
 
@@ -1782,20 +1773,7 @@ function renderDamageRows(currentRound) {
         input.disabled = _damageSubmitted;
       }
 
-      // Always update per-capita and indicator
-      const pcEl = container.querySelector(
-        `[data-pc="${team.teamId}"]`
-      );
-      if (pcEl) pcEl.textContent = perCapita;
-
-      const riEl = container.querySelector(
-        `[data-ri="${team.teamId}"]`
-      );
-      if (riEl) {
-        riEl.textContent = hasReported ? '✓' : '—';
-        riEl.className = `reported-indicator ${hasReported
-          ? 'reported-yes' : 'reported-no'}`;
-      }
+      // Nothing extra to update in existing rows
     }
   });
 
