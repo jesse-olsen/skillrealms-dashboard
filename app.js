@@ -460,8 +460,11 @@ function changeSessionId() {
           const battleSessionName =
             document.getElementById('battle-session-name');
           if (battleSessionName) {
+            const sessionName =
+              document.getElementById('setup-session-name')
+                .textContent || '';
             battleSessionName.innerHTML =
-              `${escapeHtml(sessionData.meta.sessionName)} ` +
+              `${escapeHtml(sessionName)} ` +
               `<span class="session-id-label">` +
               `(ID ${trimmed})</span>`;
           }

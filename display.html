@@ -55,10 +55,142 @@
       height: 100vh;
       display: grid;
       grid-template-columns: 22vw 1fr;
-      grid-template-rows: 1fr;
+      grid-template-rows: auto 1fr;
       overflow: hidden;
       position: relative;
       z-index: 1;
+    }
+
+    /* --- Display Header --- */
+    .display-header {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1vh 2vw;
+      background: rgba(0, 0, 0, 0.3);
+      border-bottom: 1px solid rgba(131, 109, 177, 0.3);
+      gap: 2vw;
+      flex-shrink: 0;
+    }
+
+    .display-header-left {
+      display: flex;
+      align-items: center;
+      gap: 1.5vw;
+      flex-shrink: 0;
+    }
+
+    .display-header-logo {
+      height: clamp(24px, 3.5vh, 40px);
+      width: auto;
+      animation: logo-shine 8s ease-in-out infinite 3s;
+      will-change: filter;
+    }
+
+    .display-session-name {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: clamp(0.9rem, 1.8vw, 1.8rem);
+      color: var(--white);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 40vw;
+    }
+
+    .display-header-right {
+      display: flex;
+      align-items: center;
+      gap: 1vw;
+      flex-shrink: 0;
+    }
+
+    .display-qr-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3vh;
+      opacity: 0.6;
+      transition: opacity 0.2s;
+    }
+
+    .display-qr-btn:hover {
+      opacity: 1;
+    }
+
+    .display-qr-btn canvas,
+    .display-qr-btn img {
+      width: clamp(32px, 4vh, 48px) !important;
+      height: clamp(32px, 4vh, 48px) !important;
+      border-radius: 3px;
+    }
+
+    .display-qr-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(0.5rem, 0.6vw, 0.65rem);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--purple);
+    }
+
+    /* --- QR Modal --- */
+    .qr-modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    .qr-modal-box {
+      background: var(--navy);
+      border: 1px solid var(--purple);
+      border-radius: 8px;
+      padding: 3vh 3vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2vh;
+      min-width: 300px;
+    }
+
+    .qr-modal-box canvas,
+    .qr-modal-box img {
+      width: 200px !important;
+      height: 200px !important;
+      border-radius: 6px;
+    }
+
+    .qr-modal-title {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 1.4rem;
+      color: var(--white);
+    }
+
+    .qr-modal-url {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--blue);
+      text-align: center;
+      word-break: break-all;
+    }
+
+    .qr-modal-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
     }
 
     /* --- Left Panel --- */
@@ -703,55 +835,12 @@
     }
 
     .btn-change-session {
-      position: fixed;
-      top: 1vh;
-      right: 1vw;
-      background: rgba(0, 0, 0, 0.3);
-      border: 1px solid var(--purple);
-      color: var(--purple);
-      font-size: 1.2vw;
-      border-radius: 4px;
-      padding: 0.3vh 0.6vw;
-      cursor: pointer;
-      z-index: 10;
-      transition: color 0.2s, border-color 0.2s;
-    }
-
-    .btn-change-session:hover {
-      color: var(--off-white);
-      border-color: var(--off-white);
+      display: none;
     }
 
     /* --- QR Code --- */
     .qr-container {
-      position: fixed;
-      bottom: 1.5vh;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.4vh;
-      z-index: 10;
-      background: rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(131, 109, 177, 0.4);
-      border-radius: 6px;
-      padding: 0.6vh 0.8vw;
-    }
-
-    .qr-container canvas,
-    .qr-container img {
-      width: 80px !important;
-      height: 80px !important;
-      border-radius: 4px;
-    }
-
-    .qr-label {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 0.65vw;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--purple);
+      display: none;
     }
 
     .hidden { display: none; }
@@ -825,27 +914,60 @@
     </div>
   </div>
 
-  <!-- Change session button -->
-  <button id="btn-change-session"
-    class="btn-change-session hidden"
-    title="Change session">
-    ⇄
-  </button>
-
-  <!-- QR Code -->
-  <div id="qr-container"
-    class="qr-container hidden"
-    title="Scan to open display on your device">
-    <div id="qr-code"></div>
-    <div class="qr-label">Scan to join</div>
+  <!-- QR Modal -->
+  <div id="qr-modal"
+    class="qr-modal-overlay"
+    style="display:none;">
+    <div class="qr-modal-box">
+      <div class="qr-modal-title">Join the Display</div>
+      <div id="qr-code-large"></div>
+      <div class="qr-modal-url" id="qr-modal-url"></div>
+      <div class="qr-modal-actions">
+        <button class="btn-secondary btn-small"
+          id="btn-qr-change-session"
+          style="font-family:'Share Tech Mono',monospace;
+            font-size:0.78rem;
+            text-transform:uppercase;
+            letter-spacing:0.05em;">
+          Change Session
+        </button>
+        <button class="btn-primary btn-small"
+          id="btn-qr-close"
+          style="font-family:'Share Tech Mono',monospace;
+            font-size:0.78rem;
+            text-transform:uppercase;
+            letter-spacing:0.05em;">
+          Close
+        </button>
+      </div>
+    </div>
   </div>
 
   <div class="display-root">
 
+    <!-- Header -->
+    <div class="display-header">
+      <div class="display-header-left">
+        <img src="logo-dark.png"
+          alt="SkillRealms"
+          class="display-header-logo" />
+        <span class="display-session-name"
+          id="display-session-name"></span>
+      </div>
+      <div class="display-header-right">
+        <button class="display-qr-btn"
+          id="btn-show-qr"
+          title="Show QR code">
+          <div id="qr-code-header"></div>
+          <span class="display-qr-label">Scan to join</span>
+        </button>
+      </div>
+    </div>
+
     <!-- Left Panel -->
     <div class="left-panel">
 
-    <div class="logo-area">
+    <div class="logo-area" style="display:none;">
       <div class="display-logo-wrap">
         <img src="logo-dark.png"
           alt="SkillRealms"
@@ -1283,9 +1405,18 @@
     function startDisplay(sid) {
       document.getElementById('session-entry-overlay')
         .classList.add('hidden');
-      document.getElementById('btn-change-session')
-        .classList.remove('hidden');
       generateQRCode(sid);
+
+      // Load session name for header
+      get(ref(db, `skillrealms/sessions/${sid}/meta`))
+        .then(snapshot => {
+          if (!snapshot.exists()) return;
+          const meta = snapshot.val();
+          const nameEl =
+            document.getElementById('display-session-name');
+          if (nameEl)
+            nameEl.textContent = meta.sessionName || '';
+        });
 
       const dataPath = isPreview
         ? `skillrealms/sessions/${sid}/draft`
@@ -1424,35 +1555,114 @@
       startDisplay(sessionId);
     }
 
+    let _displayUrl = '';
+
     function generateQRCode(sid) {
-      const qrEl = document.getElementById('qr-code');
-      const qrContainer =
-        document.getElementById('qr-container');
-      if (!qrEl || !qrContainer) return;
+      const baseUrl = window.location.href.split('?')[0];
+      _displayUrl = `${baseUrl}?session=${sid}`;
 
-      // Build the display URL
-      const baseUrl = window.location.href
-        .split('?')[0];
-      const displayUrl = `${baseUrl}?session=${sid}`;
+      // Generate small QR code for header
+      const qrHeaderEl =
+        document.getElementById('qr-code-header');
+      if (qrHeaderEl) {
+        qrHeaderEl.innerHTML = '';
+        try {
+          new QRCode(qrHeaderEl, {
+            text:         _displayUrl,
+            width:        48,
+            height:       48,
+            colorDark:    '#EFEEED',
+            colorLight:   '#193059',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        } catch(e) {
+          // QR library not available
+        }
+      }
 
-      // Clear any existing QR code
-      qrEl.innerHTML = '';
+      // Wire up QR button to show modal
+      const qrBtn =
+        document.getElementById('btn-show-qr');
+      if (qrBtn) {
+        qrBtn.onclick = showQRModal;
+      }
 
-      try {
-        new QRCode(qrEl, {
-          text:           displayUrl,
-          width:          80,
-          height:         80,
-          colorDark:      '#EFEEED',
-          colorLight:     '#193059',
-          correctLevel:   QRCode.CorrectLevel.M
-        });
-        qrContainer.classList.remove('hidden');
-      } catch(e) {
-        // QR library not available — hide container
-        qrContainer.classList.add('hidden');
+      // Wire up modal buttons
+      const closeBtn =
+        document.getElementById('btn-qr-close');
+      if (closeBtn) {
+        closeBtn.onclick = hideQRModal;
+      }
+
+      const changeBtn =
+        document.getElementById('btn-qr-change-session');
+      if (changeBtn) {
+        changeBtn.onclick = () => {
+          hideQRModal();
+          showSessionEntry();
+        };
       }
     }
+
+    function showQRModal() {
+      const modal =
+        document.getElementById('qr-modal');
+      const qrLargeEl =
+        document.getElementById('qr-code-large');
+      const urlEl =
+        document.getElementById('qr-modal-url');
+
+      if (!modal || !qrLargeEl) return;
+
+      // Generate large QR code
+      qrLargeEl.innerHTML = '';
+      try {
+        new QRCode(qrLargeEl, {
+          text:         _displayUrl,
+          width:        200,
+          height:       200,
+          colorDark:    '#EFEEED',
+          colorLight:   '#193059',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } catch(e) {
+        // QR library not available
+      }
+
+      if (urlEl) urlEl.textContent = _displayUrl;
+      modal.style.display = 'flex';
+    }
+
+    function hideQRModal() {
+      const modal =
+        document.getElementById('qr-modal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    // Close QR modal on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const modal =
+          document.getElementById('qr-modal');
+        if (modal &&
+            modal.style.display !== 'none') {
+          hideQRModal();
+          return;
+        }
+        // Also handle session entry overlay
+        const overlay =
+          document.getElementById('session-entry-overlay');
+        if (overlay &&
+            !overlay.classList.contains('hidden')) {
+          // Only close if a session is already loaded
+          if (_displayUrl) {
+            overlay.classList.add('hidden');
+            document.getElementById('btn-change-session')
+              .classList.remove('hidden');
+          }
+        }
+      }
+    });
 
   </script>
 
