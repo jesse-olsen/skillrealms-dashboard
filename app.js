@@ -3627,8 +3627,10 @@ function signOutUser() {
     // Show login screen
     const loginScreen =
       document.getElementById('login-screen');
-    if (loginScreen)
+    if (loginScreen) {
       loginScreen.classList.remove('hidden');
+      loginScreen.style.display = 'flex';
+    }
   }).catch(err =>
     alert('Error signing out: ' + err.message)
   );

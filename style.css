@@ -1121,12 +1121,16 @@ input:disabled {
   min-height: 100vh;
   min-height: -webkit-fill-available;
   background: var(--navy);
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: center;
   z-index: 9999;
   padding: 2rem;
   overflow: auto;
+}
+
+#login-screen.visible {
+  display: flex;
 }
 
 #login-screen.hidden {

@@ -21,7 +21,7 @@
 <body>
 
   <!-- Login Screen -->
-  <div id="login-screen">
+  <div id="login-screen" class="hidden">
     <div class="login-box">
       <img src="logo-dark.png"
         alt="SkillRealms"
@@ -832,8 +832,10 @@
           .classList.add('hidden');
         const loginScreen =
           document.getElementById('login-screen');
-        if (loginScreen)
+        if (loginScreen) {
           loginScreen.classList.remove('hidden');
+          loginScreen.style.display = 'flex';
+        }
       }
     });
 
