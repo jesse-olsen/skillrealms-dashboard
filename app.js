@@ -2482,6 +2482,9 @@ function advanceRound() {
                 return team ? team.teamName : id;
               });
 
+            const currentRoundDamage =
+              pub.currentRoundDamage || 0;
+
             return update(
               ref(db,
                 `skillrealms/sessions/${sessionId}/published`),
@@ -2489,7 +2492,8 @@ function advanceRound() {
                 shootTargets:          [],
                 shootTargetNames:      [],
                 lastRoundTargets:      currentTargets,
-                lastRoundTargetNames:  currentTargetNames
+                lastRoundTargetNames:  currentTargetNames,
+                lastRoundDamage:       currentRoundDamage
               }
             );
           }).then(() =>
@@ -3270,7 +3274,7 @@ function restoreSession(sessionId, targetTab) {
 }
 
 // ============================================================
-// DISPLAY TAB
+// DISPLAY TOOLS TAB
 // ============================================================
 
 // Local draft state
@@ -3278,6 +3282,9 @@ let _draft = {
   phase:           'Phase1',
   showKhaosHealth: false,
   showRoundDamage: false,
+  showLocalTime:   true,
+  timeFormat:      '24',
+  showCountdown:   false,
   goalsOrder:      [
     'Have fun, and ensure others can also have fun',
     'Defeat Khaos',
@@ -3331,6 +3338,13 @@ function loadDisplayTab(meta) {
           saved.showKhaosHealth || false;
         _draft.showRoundDamage =
           saved.showRoundDamage || false;
+        _draft.showLocalTime =
+          saved.showLocalTime !== undefined
+            ? saved.showLocalTime : true;
+        _draft.timeFormat =
+          saved.timeFormat || '24';
+        _draft.showCountdown =
+          saved.showCountdown || false;
         _draft.goalsOrder      = saved.goalsOrder || [
           'Have fun, and ensure others can also have fun',
           'Defeat Khaos',
@@ -3363,6 +3377,20 @@ function renderDisplayControls() {
   updateToggleButton(
     'toggle-round-damage', _draft.showRoundDamage
   );
+  updateToggleButton(
+    'toggle-local-time', _draft.showLocalTime
+  );
+  updateToggleButton(
+    'toggle-countdown', _draft.showCountdown
+  );
+
+  // Time format button
+  const timeFormatBtn =
+    document.getElementById('toggle-time-format');
+  if (timeFormatBtn) {
+    timeFormatBtn.textContent =
+      _draft.timeFormat === '12' ? '12-hour' : '24-hour';
+  }
 
   renderGoalsList();
 }
@@ -3385,6 +3413,166 @@ function toggleDisplayOption(field) {
   _draft[field] = !_draft[field];
   renderDisplayControls();
   saveDraft();
+}
+
+function toggleTimeFormat() {
+  _draft.timeFormat =
+    _draft.timeFormat === '24' ? '12' : '24';
+  renderDisplayControls();
+  saveDraft();
+}
+
+function startCountdown() {
+  const minutes = parseInt(
+    document.getElementById('input-timer-minutes').value
+  ) || 0;
+  const seconds = parseInt(
+    document.getElementById('input-timer-seconds').value
+  ) || 0;
+  const totalSeconds = (minutes * 60) + seconds;
+
+  if (totalSeconds <= 0) {
+    alert('Please enter a time greater than zero.');
+    return;
+  }
+
+  const { _db: db, _ref: ref, _update: update } = window;
+  const sessionId = window._activeSessionId;
+
+  update(
+    ref(db,
+      `skillrealms/sessions/${sessionId}/published`),
+    {
+      countdown: {
+        startedAt:    Date.now(),
+        durationMs:   totalSeconds * 1000,
+        running:      true,
+        lastUpdated:  Date.now()
+      }
+    }
+  ).then(() => {
+    const status =
+      document.getElementById('countdown-status');
+    if (status) status.textContent =
+      `Timer started: ${minutes}m ${seconds}s.`;
+    setTimeout(() => {
+      if (status) status.textContent = '';
+    }, 3000);
+  }).catch(err =>
+    alert('Error starting timer: ' + err.message)
+  );
+}
+
+function pauseCountdown() {
+  const { _db: db, _ref: ref,
+          _get: get, _update: update } = window;
+  const sessionId = window._activeSessionId;
+
+  get(ref(db,
+    `skillrealms/sessions/${sessionId}/published`))
+    .then(snapshot => {
+      if (!snapshot.exists()) return;
+      const pub = snapshot.val();
+      const countdown = pub.countdown;
+      if (!countdown || !countdown.running) return;
+
+      // Calculate remaining time
+      const elapsed = Date.now() - countdown.startedAt;
+      const remaining =
+        Math.max(0, countdown.durationMs - elapsed);
+
+      return update(
+        ref(db,
+          `skillrealms/sessions/${sessionId}/published`),
+        {
+          countdown: {
+            startedAt:   null,
+            durationMs:  remaining,
+            running:     false,
+            lastUpdated: Date.now()
+          }
+        }
+      );
+    })
+    .then(() => {
+      const status =
+        document.getElementById('countdown-status');
+      if (status) status.textContent = 'Timer paused.';
+      setTimeout(() => {
+        if (status) status.textContent = '';
+      }, 3000);
+    })
+    .catch(err =>
+      alert('Error pausing timer: ' + err.message)
+    );
+}
+
+function resetCountdown() {
+  const { _db: db, _ref: ref, _update: update } = window;
+  const sessionId = window._activeSessionId;
+
+  update(
+    ref(db,
+      `skillrealms/sessions/${sessionId}/published`),
+    {
+      countdown: {
+        startedAt:   null,
+        durationMs:  0,
+        running:     false,
+        lastUpdated: Date.now()
+      }
+    }
+  ).then(() => {
+    const status =
+      document.getElementById('countdown-status');
+    if (status) status.textContent = 'Timer reset.';
+    setTimeout(() => {
+      if (status) status.textContent = '';
+    }, 3000);
+  }).catch(err =>
+    alert('Error resetting timer: ' + err.message)
+  );
+}
+
+function sendBroadcastMessage() {
+  const message =
+    document.getElementById('input-broadcast-message')
+      .value.trim();
+
+  if (!message) {
+    alert('Please enter a message.');
+    return;
+  }
+
+  const { _db: db, _ref: ref, _update: update } = window;
+  const sessionId = window._activeSessionId;
+
+  update(
+    ref(db,
+      `skillrealms/sessions/${sessionId}/published`),
+    {
+      broadcastMessage: message,
+      broadcastActive:  true
+    }
+  ).catch(err =>
+    alert('Error sending message: ' + err.message)
+  );
+}
+
+function dismissBroadcastMessage() {
+  const { _db: db, _ref: ref, _update: update } = window;
+  const sessionId = window._activeSessionId;
+
+  update(
+    ref(db,
+      `skillrealms/sessions/${sessionId}/published`),
+    {
+      broadcastMessage: '',
+      broadcastActive:  false
+    }
+  ).catch(err =>
+    alert('Error dismissing message: ' + err.message)
+  );
 }
 
 // ============================================================
@@ -3582,9 +3770,19 @@ function publishDisplay() {
         phase:            _draft.phase,
         showKhaosHealth:  _draft.showKhaosHealth,
         showRoundDamage:  _draft.showRoundDamage,
+        showLocalTime:    _draft.showLocalTime,
+        timeFormat:       _draft.timeFormat,
+        showCountdown:    _draft.showCountdown,
         goalsOrder:       _draft.goalsOrder,
         shootTargets:     existing.shootTargets     || [],
-        lastRoundTargets: existing.lastRoundTargets || []
+        lastRoundTargets: existing.lastRoundTargets || [],
+        countdown:        existing.countdown        || {
+          startedAt:  null,
+          durationMs: 0,
+          running:    false
+        },
+        broadcastMessage: existing.broadcastMessage || '',
+        broadcastActive:  existing.broadcastActive  || false
       };
 
       return update(

@@ -852,6 +852,38 @@
       display: none;
     }
 
+    /* --- Local Time --- */
+    .local-time-display {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(1rem, 2.2vw, 2.2rem);
+      color: var(--teal);
+      letter-spacing: 0.05em;
+      margin-top: 0.5vh;
+    }
+
+    /* --- Countdown Timer --- */
+    .countdown-display {
+      margin-top: 2vh;
+    }
+
+    #countdown-value {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(1.2rem, 3vw, 3rem);
+      color: var(--teal);
+      letter-spacing: 0.1em;
+    }
+
+    #countdown-value.finished {
+      color: var(--orange);
+      animation: countdown-flash 0.6s ease-in-out infinite;
+    }
+
+    @keyframes countdown-flash {
+      0%   { opacity: 1; }
+      50%  { opacity: 0.2; }
+      100% { opacity: 1; }
+    }
+
     .hidden { display: none; }
 
   </style>
@@ -938,6 +970,34 @@
     </div>
   </div>
 
+  <!-- Broadcast Message Overlay -->
+  <div id="broadcast-overlay"
+    style="display:none;
+      position:fixed;
+      top:0;left:0;
+      width:100vw;height:100vh;
+      background:rgba(0,0,0,0.85);
+      z-index:8000;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:4vw;">
+    <div style="background:var(--navy);
+      border:3px solid var(--teal);
+      border-radius:12px;
+      padding:4vh 4vw;
+      max-width:80vw;
+      text-align:center;">
+      <div id="broadcast-message-text"
+        style="font-family:'Fraunces',serif;
+          font-weight:700;
+          font-size:clamp(1.5rem,4vw,4rem);
+          color:var(--white);
+          line-height:1.3;">
+      </div>
+    </div>
+  </div>
+
   <!-- QR Modal -->
   <div id="qr-modal"
     class="qr-modal-overlay"
@@ -1011,6 +1071,9 @@
         <div class="round-value" id="display-round">—</div>
         <div class="phase-label"
           id="display-phase-label">—</div>
+        <div class="local-time-display"
+          id="local-time-display"
+          style="display:none;">—</div>
       </div>
 
     </div>
@@ -1031,9 +1094,14 @@
               src="khaos-healthy.png"
               alt="Khaos" />
           </div>
-          <div class="khaos-image-label">
+        <div class="khaos-image-label">
             <span class="khaos-name-main">Khaos</span>
             <span class="khaos-name-sub">Multiversal<br>Mecha&#8209;Dragon</span>
+            <div class="countdown-display"
+              id="countdown-display"
+              style="display:none;">
+              <span id="countdown-value">00:00</span>
+            </div>
           </div>
         </div>
 
@@ -1059,10 +1127,23 @@
         <div id="round-damage-area"
           style="display:none;">
           <div class="khaos-health-label">
-            Total Damage This Round
+            This Round
           </div>
           <div class="khaos-health-value"
             id="round-damage-value">0</div>
+          <div class="khaos-health-label mt-1"
+            id="last-round-damage-label"
+            style="display:none;">
+            Last Round
+          </div>
+          <div style="font-family:'Share Tech Mono',monospace;
+            font-size:clamp(0.8rem,1.4vw,1.4rem);
+            color:var(--purple);
+            letter-spacing:0.05em;"
+            id="last-round-damage-value"
+            style="display:none;">
+            —
+          </div>
         </div>
 
         <div class="targets-area">
@@ -1337,15 +1418,145 @@
         show ? 'flex' : 'none';
     }
 
-    function updateRoundDamageVisibility(show, damage) {
+    function updateRoundDamageVisibility(
+        show, damage, lastDamage) {
       const area =
         document.getElementById('round-damage-area');
       if (!area) return;
       area.style.display = show ? 'block' : 'none';
-      if (show && damage !== undefined) {
+      if (show) {
         const val =
           document.getElementById('round-damage-value');
-        if (val) val.textContent = damage;
+        if (val && damage !== undefined)
+          val.textContent = damage;
+
+        const lastLabel =
+          document.getElementById(
+            'last-round-damage-label');
+        const lastVal =
+          document.getElementById(
+            'last-round-damage-value');
+
+        if (lastDamage !== undefined && lastDamage > 0) {
+          if (lastLabel)
+            lastLabel.style.display = 'block';
+          if (lastVal) {
+            lastVal.style.display = 'block';
+            lastVal.textContent = lastDamage;
+          }
+        } else {
+          if (lastLabel)
+            lastLabel.style.display = 'none';
+          if (lastVal)
+            lastVal.style.display = 'none';
+        }
+      }
+    }
+
+    // Local time clock
+    let _timeFormat = '24';
+    let _showLocalTime = true;
+
+    function updateLocalTime() {
+      const el =
+        document.getElementById('local-time-display');
+      if (!el) return;
+      if (!_showLocalTime) {
+        el.style.display = 'none';
+        return;
+      }
+      el.style.display = 'block';
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes =
+        String(now.getMinutes()).padStart(2, '0');
+      let suffix = '';
+      if (_timeFormat === '12') {
+        suffix = hours >= 12 ? ' PM' : ' AM';
+        hours = hours % 12 || 12;
+      }
+      el.textContent =
+        `${String(hours).padStart(2, '0')}:${minutes}${suffix}`;
+    }
+
+    setInterval(updateLocalTime, 1000);
+    updateLocalTime();
+
+    // Countdown timer
+    let _countdownInterval = null;
+
+    function startCountdownDisplay(countdown) {
+      if (_countdownInterval) {
+        clearInterval(_countdownInterval);
+        _countdownInterval = null;
+      }
+
+      const el =
+        document.getElementById('countdown-value');
+      const container =
+        document.getElementById('countdown-display');
+      if (!el || !container) return;
+
+      function tick() {
+        let remaining;
+        if (countdown.running && countdown.startedAt) {
+          const elapsed =
+            Date.now() - countdown.startedAt;
+          remaining =
+            Math.max(0, countdown.durationMs - elapsed);
+        } else {
+          remaining = countdown.durationMs || 0;
+        }
+
+        const totalSecs = Math.ceil(remaining / 1000);
+        const mins =
+          String(Math.floor(totalSecs / 60))
+            .padStart(2, '0');
+        const secs =
+          String(totalSecs % 60).padStart(2, '0');
+        el.textContent = `${mins}:${secs}`;
+
+        if (remaining <= 0) {
+          el.textContent = '00:00';
+          el.classList.add('finished');
+          if (_countdownInterval) {
+            clearInterval(_countdownInterval);
+            _countdownInterval = null;
+          }
+        } else {
+          el.classList.remove('finished');
+        }
+      }
+
+      tick();
+      if (countdown.running) {
+        _countdownInterval = setInterval(tick, 500);
+      }
+    }
+
+    function updateCountdownVisibility(show, countdown) {
+      const container =
+        document.getElementById('countdown-display');
+      if (!container) return;
+      container.style.display = show ? 'block' : 'none';
+      if (show && countdown) {
+        startCountdownDisplay(countdown);
+      }
+    }
+
+    // Broadcast message
+    function updateBroadcastMessage(active, message) {
+      const overlay =
+        document.getElementById('broadcast-overlay');
+      const textEl =
+        document.getElementById('broadcast-message-text');
+      if (!overlay || !textEl) return;
+
+      if (active && message) {
+        textEl.textContent = message;
+        overlay.style.display = 'flex';
+      } else {
+        overlay.style.display = 'none';
       }
     }
 
@@ -1545,7 +1756,27 @@
         );
         updateRoundDamageVisibility(
           data.showRoundDamage || false,
+          undefined,
           undefined
+        );
+
+        // Local time
+        _showLocalTime =
+          data.showLocalTime !== undefined
+            ? data.showLocalTime : true;
+        _timeFormat = data.timeFormat || '24';
+        updateLocalTime();
+
+        // Countdown
+        updateCountdownVisibility(
+          data.showCountdown || false,
+          data.countdown || null
+        );
+
+        // Broadcast message
+        updateBroadcastMessage(
+          data.broadcastActive || false,
+          data.broadcastMessage || ''
         );
       });
 
@@ -1562,9 +1793,21 @@
             meta.khaosCurrentHealth,
             meta.khaosMaxHealth
           );
+        }
+      );
+
+      // Listen for published data for round damage
+      // and last round damage
+      onValue(
+        ref(db,
+          `skillrealms/sessions/${sid}/published`),
+        (snapshot) => {
+          if (!snapshot.exists()) return;
+          const pub = snapshot.val();
           updateRoundDamageVisibility(
-            meta.showRoundDamage || false,
-            meta.currentRoundDamage || 0
+            pub.showRoundDamage || false,
+            pub.currentRoundDamage || 0,
+            pub.lastRoundDamage || 0
           );
         }
       );
@@ -1616,7 +1859,21 @@
           );
           updateRoundDamageVisibility(
             data.showRoundDamage || false,
-            undefined
+            data.currentRoundDamage || 0,
+            data.lastRoundDamage || 0
+          );
+          _showLocalTime =
+            data.showLocalTime !== undefined
+              ? data.showLocalTime : true;
+          _timeFormat = data.timeFormat || '24';
+          updateLocalTime();
+          updateCountdownVisibility(
+            data.showCountdown || false,
+            data.countdown || null
+          );
+          updateBroadcastMessage(
+            data.broadcastActive || false,
+            data.broadcastMessage || ''
           );
         });
       }, 800);

@@ -135,7 +135,7 @@
       <button class="tab-btn" data-tab="setup">Setup</button>
       <button class="tab-btn" data-tab="damage">Enter Damage</button>
       <button class="tab-btn" data-tab="battle">Manage Battle</button>
-      <button class="tab-btn" data-tab="display">Display</button>
+      <button class="tab-btn" data-tab="display">Display Tools</button>
     </nav>
 
     <main class="tab-content">
@@ -578,7 +578,7 @@
 
       </section>
 
-      <!-- DISPLAY TAB -->
+      <!-- DISPLAY TOOLS TAB -->
       <section id="tab-display" class="tab-panel">
 
         <div id="display-no-session" class="alert">
@@ -630,6 +630,120 @@
                     onclick="toggleDisplayOption(
                       'showRoundDamage')">
                     Off
+                  </button>
+                </div>
+                <div class="toggle-row mt-1">
+                  <label class="toggle-label"
+                    for="toggle-local-time">
+                    Show local time on display
+                  </label>
+                  <button class="toggle-btn on"
+                    id="toggle-local-time"
+                    role="switch"
+                    aria-checked="true"
+                    onclick="toggleDisplayOption(
+                      'showLocalTime')">
+                    On
+                  </button>
+                </div>
+                <div class="toggle-row mt-1">
+                  <label class="toggle-label"
+                    for="toggle-time-format">
+                    Time format
+                  </label>
+                  <button class="toggle-btn"
+                    id="toggle-time-format"
+                    role="switch"
+                    aria-checked="false"
+                    onclick="toggleTimeFormat()">
+                    24-hour
+                  </button>
+                </div>
+                <div class="toggle-row mt-1">
+                  <label class="toggle-label"
+                    for="toggle-countdown">
+                    Show countdown timer on display
+                  </label>
+                  <button class="toggle-btn"
+                    id="toggle-countdown"
+                    role="switch"
+                    aria-checked="false"
+                    onclick="toggleDisplayOption(
+                      'showCountdown')">
+                    Off
+                  </button>
+                </div>
+              </div>
+
+              <!-- Countdown timer -->
+              <div class="card mb-2">
+                <h3>Countdown Timer</h3>
+                <div class="form-row">
+                  <label class="label">
+                    Set time (minutes and seconds)
+                  </label>
+                  <div class="flex align-center gap-1">
+                    <input type="number"
+                      id="input-timer-minutes"
+                      min="0" max="99" value="5"
+                      style="max-width:80px;" />
+                    <span class="body-text">m</span>
+                    <input type="number"
+                      id="input-timer-seconds"
+                      min="0" max="59" value="0"
+                      style="max-width:80px;" />
+                    <span class="body-text">s</span>
+                  </div>
+                </div>
+                <div class="flex gap-1 mt-1 flex-wrap">
+                  <button class="btn-primary btn-small"
+                    onclick="startCountdown()">
+                    Start
+                  </button>
+                  <button class="btn-warning btn-small"
+                    onclick="pauseCountdown()">
+                    Pause
+                  </button>
+                  <button class="btn-secondary btn-small"
+                    onclick="resetCountdown()">
+                    Reset
+                  </button>
+                </div>
+                <p class="body-text muted mt-1"
+                  id="countdown-status"></p>
+              </div>
+
+              <!-- Broadcast message -->
+              <div class="card mb-2">
+                <h3>Broadcast Message</h3>
+                <p class="body-text muted mb-2">
+                  Sends a large message to the room display.
+                  Dismiss it when done.
+                </p>
+                <div class="form-row">
+                  <textarea
+                    id="input-broadcast-message"
+                    rows="3"
+                    placeholder="Type your message here..."
+                    style="width:100%;
+                      background:var(--off-white);
+                      color:var(--navy);
+                      border:none;
+                      border-radius:4px;
+                      padding:0.5rem 0.75rem;
+                      font-family:'Inter',sans-serif;
+                      font-size:1rem;
+                      resize:vertical;">
+                  </textarea>
+                </div>
+                <div class="flex gap-1 flex-wrap">
+                  <button class="btn-primary btn-small"
+                    onclick="sendBroadcastMessage()">
+                    Send to Display
+                  </button>
+                  <button class="btn-danger btn-small"
+                    onclick="dismissBroadcastMessage()">
+                    Dismiss
                   </button>
                 </div>
               </div>
