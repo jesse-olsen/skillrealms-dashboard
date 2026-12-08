@@ -49,6 +49,9 @@
       color: var(--off-white);
     }
 
+    .display-header-mobile { display: none; }
+    .display-header-desktop { display: flex; }
+
     /* --- Mobile Layout --- */
     @media (max-width: 768px) {
       html, body {
@@ -56,6 +59,18 @@
         min-height: 100vh;
         overflow-y: auto;
         overflow-x: hidden;
+      }
+
+      .display-header-mobile {
+        display: flex !important;
+        padding: 3vw 4vw;
+        background: rgba(0, 0, 0, 0.3);
+        border-bottom: 1px solid rgba(131, 109, 177, 0.3);
+        grid-column: 1 / -1;
+      }
+
+      .display-header-desktop {
+        display: none !important;
       }
 
       .display-root {
@@ -67,38 +82,44 @@
         width: 100%;
       }
 
-      /* Header stacks logo above session name */
+      /* Header — full reflow for mobile */
       .display-header {
         padding: 3vw 4vw;
         gap: 2vw;
-        flex-direction: column;
+        flex-direction: row;
         align-items: flex-start;
-        position: relative;
+        flex-wrap: nowrap;
+        position: static;
       }
 
       .display-header-left {
         flex-direction: column;
         align-items: flex-start;
         gap: 1.5vw;
-        width: 100%;
+        flex: 1;
+        min-width: 0;
       }
 
       .display-header-logo {
-        height: 28px;
+        height: 24px;
+        flex-shrink: 0;
       }
 
       .display-session-name-wrap {
-        position: static;
-        transform: none;
+        position: static !important;
+        transform: none !important;
+        left: auto !important;
         max-width: 100%;
         align-items: flex-start;
         width: 100%;
+        pointer-events: auto;
       }
 
       .display-session-name {
         font-size: 4vw;
         white-space: normal;
         word-break: break-word;
+        overflow: visible;
       }
 
       .display-session-name.no-world {
@@ -110,18 +131,20 @@
         white-space: normal;
         text-align: left;
         word-break: break-word;
+        overflow: visible;
       }
 
       .display-header-right {
-        position: absolute;
-        top: 3vw;
-        right: 4vw;
+        position: static;
+        flex-shrink: 0;
+        align-self: flex-start;
+        padding-top: 1vw;
       }
 
       .display-qr-btn canvas,
       .display-qr-btn img {
-        width: 40px !important;
-        height: 40px !important;
+        width: 36px !important;
+        height: 36px !important;
       }
 
       .display-qr-label {
@@ -290,6 +313,42 @@
 
       #countdown-value {
         font-size: 10vw;
+      }
+
+      /* Landscape mobile */
+      @media (orientation: landscape) {
+        .khaos-image-area {
+          width: min(30vw, 200px);
+          height: min(30vw, 200px);
+        }
+
+        .phase-heading {
+          font-size: 4vw;
+        }
+
+        .phase-body {
+          font-size: 2.5vw;
+        }
+
+        .phase-indicator {
+          font-size: 2.5vw;
+        }
+
+        .khaos-name-main {
+          font-size: 5vw;
+        }
+
+        .khaos-name-sub {
+          font-size: 3vw;
+        }
+
+        .round-value {
+          font-size: 6vw;
+        }
+
+        .goal-item {
+          font-size: 2.5vw;
+        }
       }
     }
 
@@ -1326,8 +1385,8 @@
 
   <div class="display-root">
 
-    <!-- Header -->
-    <div class="display-header">
+    <!-- Header — desktop -->
+    <div class="display-header display-header-desktop">
       <div class="display-header-left">
         <a href="https://skillrealms.com"
           target="_blank"
@@ -1351,6 +1410,44 @@
           title="Show QR code">
           <div id="qr-code-header"></div>
           <span class="display-qr-label">Scan to join. Click for more options.</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Header — mobile -->
+    <div class="display-header display-header-mobile"
+      style="display:none;">
+      <div style="display:flex;
+        flex-direction:row;
+        align-items:flex-start;
+        justify-content:space-between;
+        width:100%;
+        gap:3vw;">
+        <div style="display:flex;
+          flex-direction:column;
+          align-items:flex-start;
+          gap:1.5vw;
+          flex:1;
+          min-width:0;">
+          <a href="https://skillrealms.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="display:inline-block;line-height:0;">
+            <img src="logo-dark.png"
+              alt="SkillRealms"
+              style="height:24px;width:auto;" />
+          </a>
+          <span class="display-session-name no-world"
+            id="display-session-name-mobile"></span>
+          <span class="display-world-name"
+            id="display-world-name-mobile"
+            style="display:none;"></span>
+        </div>
+        <button class="display-qr-btn"
+          id="btn-show-qr-mobile"
+          title="Show QR code"
+          style="flex-shrink:0;">
+          <div id="qr-code-header-mobile"></div>
         </button>
       </div>
     </div>
@@ -1651,28 +1748,35 @@
     }
 
     function updateHeaderNames(sessionName, worldName) {
-      const nameEl =
-        document.getElementById('display-session-name');
-      const worldEl =
-        document.getElementById('display-world-name');
+      // Update both desktop and mobile header elements
+      const ids = [
+        { name: 'display-session-name',
+          world: 'display-world-name' },
+        { name: 'display-session-name-mobile',
+          world: 'display-world-name-mobile' }
+      ];
 
-      if (!nameEl) return;
+      ids.forEach(({ name, world }) => {
+        const nameEl = document.getElementById(name);
+        const worldEl = document.getElementById(world);
+        if (!nameEl) return;
 
-      nameEl.textContent = sessionName;
+        nameEl.textContent = sessionName;
 
-      if (worldName) {
-        nameEl.classList.remove('no-world');
-        if (worldEl) {
-          worldEl.textContent =
-            `Battle Location: ${worldName}`;
-          worldEl.style.display = 'block';
+        if (worldName) {
+          nameEl.classList.remove('no-world');
+          if (worldEl) {
+            worldEl.textContent =
+              `Battle Location: ${worldName}`;
+            worldEl.style.display = 'block';
+          }
+        } else {
+          nameEl.classList.add('no-world');
+          if (worldEl) {
+            worldEl.style.display = 'none';
+          }
         }
-      } else {
-        nameEl.classList.add('no-world');
-        if (worldEl) {
-          worldEl.style.display = 'none';
-        }
-      }
+      });
     }
 
     function updateKhaosArtwork() {
@@ -1967,6 +2071,7 @@
       const QRCodeLib = window.QRCode;
       if (!QRCodeLib) return;
 
+      // Generate QR for desktop header
       const qrHeaderEl =
         document.getElementById('qr-code-header');
       if (qrHeaderEl) {
@@ -1983,9 +2088,30 @@
         } catch(e) { /* QR library not available */ }
       }
 
+      // Generate QR for mobile header
+      const qrMobileEl =
+        document.getElementById('qr-code-header-mobile');
+      if (qrMobileEl) {
+        qrMobileEl.innerHTML = '';
+        try {
+          new QRCodeLib(qrMobileEl, {
+            text:         _displayUrl,
+            width:        48,
+            height:       48,
+            colorDark:    '#000000',
+            colorLight:   '#FFFFFF',
+            correctLevel: QRCodeLib.CorrectLevel.M
+          });
+        } catch(e) { /* QR library not available */ }
+      }
+
       const qrBtn =
         document.getElementById('btn-show-qr');
       if (qrBtn) qrBtn.onclick = showQRModal;
+
+      const qrBtnMobile =
+        document.getElementById('btn-show-qr-mobile');
+      if (qrBtnMobile) qrBtnMobile.onclick = showQRModal;
 
       const closeBtn =
         document.getElementById('btn-qr-close');
