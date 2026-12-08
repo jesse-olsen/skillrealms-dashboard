@@ -368,15 +368,37 @@
         font-size: 4vw;
       }
 
-      /* Hide decorative elements on mobile */
-      .deco-shape-circle,
-      .deco-shape-square,
-      .deco-shape-triangle,
-      .deco-shape-pentagon,
-      .deco-grid-pink {
-        display: none;
+      /* Decorative elements — reduced on mobile */
+      .deco-shape-circle {
+        width: 20vw;
+        height: 20vw;
+        opacity: 0.25;
       }
 
+      .deco-shape-square {
+        width: 15vw;
+        height: 15vw;
+        opacity: 0.15;
+      }
+
+      .deco-shape-triangle {
+        width: 20vw;
+        height: 20vw;
+        opacity: 0.2;
+      }
+
+      .deco-shape-pentagon {
+        width: 18vw;
+        height: 18vw;
+        opacity: 0.12;
+      }
+
+      .deco-grid-pink {
+        opacity: 0.2;
+        height: 15%;
+      }
+
+      /* Keep vignette hidden on mobile */
       .attack-vignette {
         display: none;
       }
