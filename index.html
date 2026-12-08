@@ -264,6 +264,30 @@
           </div>
 
           <div class="card mb-2">
+            <h3>Session Details</h3>
+            <div class="form-row">
+              <label class="label"
+                for="input-world-name">
+                Name of the world on which this
+                battle takes place (optional)
+              </label>
+              <input type="text"
+                id="input-world-name"
+                placeholder="e.g. Aethoria" />
+            </div>
+            <button class="btn-secondary btn-small mt-1"
+              id="btn-save-world-name"
+              onclick="saveWorldName()">
+              Save
+            </button>
+            <p class="body-text muted mt-1"
+              id="world-name-saved"
+              style="display:none;">
+              Saved.
+            </p>
+          </div>
+
+          <div class="card mb-2">
             <h3>Difficulty</h3>
             <div class="form-row">
               <label class="label" for="input-difficulty">

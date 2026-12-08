@@ -1017,6 +1017,11 @@ function loadSetupTab(meta) {
   if (setupSessionId)
     setupSessionId.textContent = window._activeSessionId;
 
+  const worldNameInput =
+    document.getElementById('input-world-name');
+  if (worldNameInput)
+    worldNameInput.value = meta.worldName || '';
+
   const difficultyInput =
     document.getElementById('input-difficulty');
   difficultyInput.value = meta.difficulty || 10;
@@ -1394,6 +1399,44 @@ function buildDefenseRows(failedUpper, totalLower) {
   }
 
   return rows;
+}
+
+function saveWorldName() {
+  if (!window._activeSessionId) return;
+
+  const input =
+    document.getElementById('input-world-name');
+  const worldName = input ? input.value.trim() : '';
+
+  const { _db: db, _ref: ref, _update: update } = window;
+
+  update(
+    ref(db,
+      `skillrealms/sessions/${window._activeSessionId}/meta`),
+    {
+      worldName,
+      lastUpdated: Date.now()
+    }
+  ).then(() => {
+    const saved =
+      document.getElementById('world-name-saved');
+    if (saved) {
+      saved.style.display = 'block';
+      setTimeout(() => {
+        saved.style.display = 'none';
+      }, 3000);
+    }
+
+    // Update published node so display reflects change
+    const { _update: update } = window;
+    update(
+      ref(db,
+        `skillrealms/sessions/${window._activeSessionId}/published`),
+      { worldName }
+    );
+  }).catch(err =>
+    alert('Error saving world name: ' + err.message)
+  );
 }
 
 function saveMaxRounds() {

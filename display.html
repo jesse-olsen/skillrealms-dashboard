@@ -89,19 +89,42 @@
       will-change: filter;
     }
 
-    .display-session-name {
+    .display-session-name-wrap {
       position: absolute;
       left: 50%;
       transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2vh;
+      pointer-events: none;
+      max-width: 40vw;
+    }
+
+    .display-session-name {
       font-family: 'Share Tech Mono', monospace;
-      font-size: clamp(1rem, 2vw, 2rem);
-      color: var(--off-white);
+      font-size: clamp(0.7rem, 1.2vw, 1.2rem);
+      color: var(--blue);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 40vw;
       letter-spacing: 0.05em;
-      pointer-events: none;
+    }
+
+    .display-session-name.no-world {
+      font-size: clamp(1rem, 2vw, 2rem);
+      color: var(--off-white);
+    }
+
+    .display-world-name {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: clamp(1rem, 2.2vw, 2.2rem);
+      color: var(--white);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
     }
 
     .display-header-right {
@@ -562,14 +585,14 @@
       font-size: clamp(0.6rem, 0.85vw, 0.85rem);
       text-transform: uppercase;
       letter-spacing: 0.1em;
-      color: var(--purple);
+      color: var(--blue);
       margin-top: 0.5vh;
     }
 
     .last-target-name {
       font-family: 'Share Tech Mono', monospace;
       font-size: clamp(0.65rem, 1vw, 1rem);
-      color: var(--pink);
+      color: var(--blue);
     }
 
     /* --- Inline Targets --- */
@@ -858,17 +881,15 @@
       font-size: clamp(0.55rem, 0.85vw, 0.85rem);
       text-transform: uppercase;
       letter-spacing: 0.1em;
-      color: var(--purple);
-      margin-top: 1vh;
-      opacity: 0.8;
+      color: var(--blue);
+      margin-top: 2vh;
     }
 
     .local-time-display {
       font-family: 'Share Tech Mono', monospace;
       font-size: clamp(1rem, 2.2vw, 2.2rem);
-      color: var(--purple);
+      color: var(--blue);
       letter-spacing: 0.05em;
-      opacity: 0.8;
     }
 
     /* --- Countdown Timer --- */
@@ -1054,8 +1075,13 @@
         <img src="logo-dark.png"
           alt="SkillRealms"
           class="display-header-logo" />
-        <span class="display-session-name"
-          id="display-session-name"></span>
+        <div class="display-session-name-wrap">
+          <span class="display-session-name no-world"
+            id="display-session-name"></span>
+          <span class="display-world-name"
+            id="display-world-name"
+            style="display:none;"></span>
+        </div>
       </div>
       <div class="display-header-right">
         <button class="display-qr-btn"
@@ -1162,10 +1188,9 @@
           </div>
           <div style="font-family:'Share Tech Mono',monospace;
             font-size:clamp(0.8rem,1.4vw,1.4rem);
-            color:var(--purple);
+            color:var(--blue);
             letter-spacing:0.05em;"
-            id="last-round-damage-value"
-            style="display:none;">
+            id="last-round-damage-value">
             —
           </div>
         </div>
@@ -1357,6 +1382,31 @@
     function updateRound(current, max) {
       const el = document.getElementById('display-round');
       if (el) el.textContent = `${current} of ${max}`;
+    }
+
+    function updateHeaderNames(sessionName, worldName) {
+      const nameEl =
+        document.getElementById('display-session-name');
+      const worldEl =
+        document.getElementById('display-world-name');
+
+      if (!nameEl) return;
+
+      nameEl.textContent = sessionName;
+
+      if (worldName) {
+        nameEl.classList.remove('no-world');
+        if (worldEl) {
+          worldEl.textContent =
+            `Battle on the World of ${worldName}`;
+          worldEl.style.display = 'block';
+        }
+      } else {
+        nameEl.classList.add('no-world');
+        if (worldEl) {
+          worldEl.style.display = 'none';
+        }
+      }
     }
 
     function updateKhaosArtwork() {
@@ -1755,16 +1805,34 @@
 
       generateQRCode(sid);
 
-      // Load session name for header
+      // Load session name and world name for header
       get(ref(db, `skillrealms/sessions/${sid}/meta`))
         .then(snapshot => {
           if (!snapshot.exists()) return;
           const meta = snapshot.val();
-          const nameEl =
-            document.getElementById('display-session-name');
-          if (nameEl)
-            nameEl.textContent = meta.sessionName || '';
+          updateHeaderNames(
+            meta.sessionName || '',
+            meta.worldName || ''
+          );
         });
+
+      // Also listen for world name changes
+      onValue(
+        ref(db,
+          `skillrealms/sessions/${sid}/published`),
+        (snapshot) => {
+          if (!snapshot.exists()) return;
+          const pub = snapshot.val();
+          if (pub.worldName !== undefined) {
+            updateHeaderNames(
+              document.getElementById(
+                'display-session-name')
+                .textContent,
+              pub.worldName
+            );
+          }
+        }
+      );
 
       const dataPath = isPreview
         ? `skillrealms/sessions/${sid}/draft`
