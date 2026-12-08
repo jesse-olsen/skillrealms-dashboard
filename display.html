@@ -64,18 +64,23 @@
         height: auto;
         min-height: 100vh;
         overflow: visible;
+        width: 100%;
       }
 
+      /* Header stacks logo above session name */
       .display-header {
-        padding: 2vw 4vw;
+        padding: 3vw 4vw;
         gap: 2vw;
-        flex-wrap: wrap;
+        flex-direction: column;
+        align-items: flex-start;
+        position: relative;
       }
 
       .display-header-left {
         flex-direction: column;
         align-items: flex-start;
-        gap: 1vw;
+        gap: 1.5vw;
+        width: 100%;
       }
 
       .display-header-logo {
@@ -85,23 +90,32 @@
       .display-session-name-wrap {
         position: static;
         transform: none;
-        max-width: 60vw;
+        max-width: 100%;
         align-items: flex-start;
+        width: 100%;
       }
 
       .display-session-name {
-        font-size: 3.5vw;
+        font-size: 4vw;
         white-space: normal;
+        word-break: break-word;
       }
 
       .display-session-name.no-world {
-        font-size: 4vw;
+        font-size: 5vw;
       }
 
       .display-world-name {
-        font-size: 3vw;
+        font-size: 3.5vw;
         white-space: normal;
         text-align: left;
+        word-break: break-word;
+      }
+
+      .display-header-right {
+        position: absolute;
+        top: 3vw;
+        right: 4vw;
       }
 
       .display-qr-btn canvas,
@@ -114,12 +128,15 @@
         display: none;
       }
 
+      /* Left panel flows naturally */
       .left-panel {
         border-right: none;
         border-bottom: 2px solid rgba(131, 109, 177, 0.4);
         padding: 4vw;
         gap: 3vw;
         overflow: visible;
+        height: auto;
+        flex: none;
       }
 
       .logo-area {
@@ -127,93 +144,107 @@
       }
 
       .goals-heading {
-        font-size: 3.5vw;
+        font-size: 4vw;
       }
 
       .goal-item {
-        font-size: 3.5vw;
-        padding: 1.5vw 2vw;
+        font-size: 4vw;
+        padding: 2vw 3vw;
+      }
+
+      #goals-display {
+        overflow: visible;
       }
 
       .round-label {
-        font-size: 3vw;
+        font-size: 3.5vw;
       }
 
       .round-value {
-        font-size: 8vw;
-      }
-
-      .phase-label {
-        font-size: 3vw;
+        font-size: 10vw;
       }
 
       .local-time-label {
-        font-size: 2.5vw;
+        font-size: 3vw;
         margin-top: 3vw;
       }
 
       .local-time-display {
-        font-size: 6vw;
+        font-size: 7vw;
       }
 
+      /* Right panel flows naturally */
       .right-panel {
         display: flex;
         flex-direction: column;
         padding: 4vw;
-        gap: 3vw;
+        gap: 4vw;
         overflow: visible;
         height: auto;
+        flex: none;
       }
 
       .khaos-area {
         display: flex;
-        flex-direction: column-reverse;
+        flex-direction: column;
         align-items: center;
-        gap: 3vw;
+        gap: 4vw;
         overflow: visible;
         min-height: 0;
+        height: auto;
       }
 
       .khaos-image-area {
-        width: min(60vw, 300px);
-        height: min(60vw, 300px);
+        width: min(70vw, 320px);
+        height: min(70vw, 320px);
       }
 
       .khaos-image-label {
-        max-width: 80vw;
+        max-width: 90vw;
         text-align: center;
       }
 
       .khaos-name-main {
-        font-size: 8vw;
+        font-size: 10vw;
       }
 
       .khaos-name-sub {
-        font-size: 4vw;
-      }
-
-      .phase-instruction-area {
-        overflow: visible;
-        padding-top: 0;
-      }
-
-      .phase-heading {
-        font-size: 6vw;
-      }
-
-      .phase-body {
-        font-size: 4vw;
-      }
-
-      .target-name-inline {
         font-size: 5vw;
       }
 
+      /* Phase instructions scroll freely */
+      .phase-instruction-area {
+        overflow: visible;
+        padding-top: 0;
+        height: auto;
+        max-height: none;
+        width: 100%;
+      }
+
+      .phase-indicator {
+        font-size: 4vw;
+      }
+
+      .phase-heading {
+        font-size: 7vw;
+      }
+
+      .phase-body {
+        font-size: 4.5vw;
+        line-height: 1.6;
+      }
+
+      .target-name-inline {
+        font-size: 5.5vw;
+      }
+
+      /* Bottom bar stacks */
       .bottom-bar {
         flex-direction: column;
         align-items: flex-start;
-        gap: 3vw;
-        padding-top: 3vw;
+        gap: 4vw;
+        padding-top: 4vw;
+        height: auto;
       }
 
       .bottom-bar::before {
@@ -221,25 +252,26 @@
       }
 
       .khaos-health-label {
-        font-size: 3vw;
-      }
-
-      .khaos-health-value {
-        font-size: 7vw;
-      }
-
-      .khaos-health-bar-wrap {
-        width: 80vw;
-      }
-
-      .last-targets-heading {
-        font-size: 3vw;
-      }
-
-      .last-target-name {
         font-size: 3.5vw;
       }
 
+      .khaos-health-value {
+        font-size: 8vw;
+      }
+
+      .khaos-health-bar-wrap {
+        width: 85vw;
+      }
+
+      .last-targets-heading {
+        font-size: 3.5vw;
+      }
+
+      .last-target-name {
+        font-size: 4vw;
+      }
+
+      /* Hide decorative elements on mobile */
       .deco-shape-circle,
       .deco-shape-square,
       .deco-shape-triangle,
@@ -257,7 +289,7 @@
       }
 
       #countdown-value {
-        font-size: 8vw;
+        font-size: 10vw;
       }
     }
 
