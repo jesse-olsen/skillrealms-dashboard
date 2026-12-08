@@ -965,14 +965,14 @@
                   'attack damage and report it to the GM or staff.'
       },
       Phase3: {
-        heading1: 'Khaos Strike',
+        heading1: 'Khaos Strikes!',
         body1:    'Khaos attacks all characters who used ' +
                   'Strike, and all characters Healing or ' +
                   'Boosting a Striker.',
-        heading2: 'Khaos Shoot',
+        heading2: 'Khaos Shoots!',
         body2:    'Khaos targets the following teams with ' +
                   'its magical lightning breath:',
-        heading3: 'Defend',
+        heading3: 'Defend Yourself!',
         body3:    'If you were attacked, roll to defend ' +
                   'using your character sheet. Remove hearts ' +
                   'for any Health lost. If you reach zero, ' +
@@ -1097,17 +1097,23 @@
       // Only transition if the image is changing
       if (img.src.endsWith(src)) return;
 
-      // Preload new image before transitioning
+      // Preload new image, then swap instantly
+      // without fading to avoid background flash
       const newImg = new Image();
       newImg.src = src;
       newImg.onload = () => {
-        img.classList.add('fading');
+        img.src = src;
+        img.alt = `Khaos — ${_currentStage}${isAttack
+          ? ' (attacking)' : ''}`;
+        // Fade in after swap
+        img.style.opacity = '0';
+        img.style.transform = 'scale(0.98)';
         setTimeout(() => {
-          img.src = src;
-          img.alt = `Khaos — ${_currentStage}${isAttack
-            ? ' (attacking)' : ''}`;
-          img.classList.remove('fading');
-        }, 600);
+          img.style.transition =
+            'opacity 0.6s ease, transform 0.6s ease';
+          img.style.opacity = '1';
+          img.style.transform = 'scale(1.02)';
+        }, 20);
       };
 
       const vignette =

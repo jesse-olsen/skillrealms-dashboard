@@ -954,31 +954,24 @@ function renderTeamRows() {
 
   _teams.forEach((team, index) => {
     const row = document.createElement('div');
-    row.className = 'damage-row';
+    row.className = 'team-row';
+    row.dataset.index = index;
+
     row.innerHTML = `
-      <span class="damage-team-number">${team.teamNumber}</span>
-      <span class="damage-team-name">
-        ${escapeHtml(team.teamName)}
-      </span>
-      <span class="damage-player-count">
-        ${team.playerCount}
-      </span>
-      <input type="number"
-        min="0"
-        value="${damage}"
-        placeholder="-"
-        data-teamid="${team.teamId}"
-        ${_damageSubmitted ? 'disabled' : ''}
-        onchange="updateDamageEntry(
-          '${team.teamId}', parseInt(this.value) || 0,
-          ${currentRound})"
-        onfocus="this.select()"
+      <span class="team-number">${team.teamNumber}</span>
+      <input type="text"
+        id="team-name-${index}"
+        value="${escapeHtml(team.teamName)}"
+        placeholder="Team name"
       />
-      <span class="damage-per-capita">${perCapita}</span>
-      <span class="reported-indicator ${hasReported
-        ? 'reported-yes' : 'reported-no'}">
-        ${hasReported ? '✓' : '—'}
-      </span>
+      <input type="number"
+        id="team-players-${index}"
+        value="${team.playerCount}"
+        min="1" max="200"
+        placeholder="Players"
+      />
+      <button class="btn-danger btn-small"
+        onclick="removeTeam(${index})">Remove</button>
     `;
     container.appendChild(row);
 
@@ -987,19 +980,14 @@ function renderTeamRows() {
     const playerInput =
       document.getElementById(`team-players-${index}`);
 
-    // Save name on blur — read directly from DOM
     nameInput.addEventListener('blur', () => {
       saveTeamRow(index);
     });
 
-    // Save player count on change — read directly from DOM
-    // Also restore name from DOM to prevent it clearing
     playerInput.addEventListener('change', () => {
       saveTeamRow(index);
     });
 
-    // Prevent name from clearing when arrows are clicked
-    // by saving the name into the _teams array on every keystroke
     nameInput.addEventListener('input', () => {
       _teams[index].teamName = nameInput.value;
     });
@@ -1719,9 +1707,10 @@ function submitRoundDamage() {
       const newHealth = Math.max(
         0, meta.khaosCurrentHealth - totalDamage
       );
-      const newStage  = computeVisualStage(
-        newHealth, meta.khaosMaxHealth
-      );
+      // Do not set Defeated stage until GM confirms
+      const newStage = newHealth === 0
+        ? computeVisualStage(1, meta.khaosMaxHealth)
+        : computeVisualStage(newHealth, meta.khaosMaxHealth);
 
       return update(
         ref(db, `skillrealms/sessions/${sessionId}/meta`),
@@ -1780,15 +1769,12 @@ function undoSubmission() {
         restoredHealth, meta.khaosMaxHealth
       );
 
-      const totalDamageThisRound = totalDamage;
-
       return update(
         ref(db, `skillrealms/sessions/${sessionId}/meta`),
         {
-          khaosCurrentHealth:  newHealth,
-          khaosVisualStage:    newStage,
-          currentRoundDamage:  totalDamageThisRound,
-          lastUpdated:         Date.now()
+          khaosCurrentHealth: restoredHealth,
+          khaosVisualStage:   restoredStage,
+          lastUpdated:        Date.now()
         }
       ).then(() => {
         const roundUpdates = {};
@@ -3442,115 +3428,6 @@ function renderDisplayTargets(current, last) {
   }
 
   // Last round targets
-  if (!last || last.length === 0) {
-    lastEl.innerHTML =
-      '<p class="body-text muted">—</p>';
-  } else {
-    lastEl.innerHTML = last.map(teamId => {
-      const team = _teams.find(t => t.teamId === teamId);
-      const name = team ? team.teamName : teamId;
-      return `<div class="display-last-target-item">
-        ${escapeHtml(name)}
-      </div>`;
-    }).join('');
-  }
-}
-
-// ============================================================
-// DRAFT AND PUBLISH
-// ============================================================
-
-function updatePreview() {
-  const frame =
-    document.getElementById('display-preview-frame');
-  if (!frame) return;
-  const src = frame.src;
-  frame.src = '';
-  setTimeout(() => { frame.src = src; }, 50);
-}
-
-function publishDisplay() {
-  if (!window._activeSessionId) return;
-
-  const { _db: db, _ref: ref, _get: get, _update: update } =
-    window;
-  const sessionId = window._activeSessionId;
-
-  get(ref(db,
-    `skillrealms/sessions/${sessionId}/published`))
-    .then(snapshot => {
-      const existing = snapshot.exists()
-        ? snapshot.val() : {};
-
-      const newPublished = {
-        phase:            _draft.phase,
-        showKhaosHealth:  _draft.showKhaosHealth,
-        showRoundDamage:  _draft.showRoundDamage,
-        goalsOrder:       _draft.goalsOrder,
-        shootTargets:     existing.shootTargets     || [],
-        lastRoundTargets: existing.lastRoundTargets || []
-      };
-
-      return update(
-        ref(db,
-          `skillrealms/sessions/${sessionId}/published`),
-        newPublished
-      );
-    })
-    .then(() => {
-      const status =
-        document.getElementById('publish-status');
-      if (status) {
-        status.textContent = 'Published successfully.';
-        setTimeout(() => {
-          status.textContent = '';
-        }, 3000);
-      }
-    })
-    .catch(err =>
-      alert('Error publishing: ' + err.message)
-    );
-}
-
-function clearDisplayTargets() {
-  if (!confirm(
-    'Clear the current targets from the room display?'
-  )) return;
-
-  const { _db: db, _ref: ref, _update: update } = window;
-  const sessionId = window._activeSessionId;
-
-  update(
-    ref(db,
-      `skillrealms/sessions/${sessionId}/published`),
-    { shootTargets: [] }
-  ).catch(err =>
-    alert('Error clearing targets: ' + err.message)
-  );
-}
-
-function renderDisplayTargets(current, last) {
-  const currentEl =
-    document.getElementById('display-current-targets');
-  const lastEl    =
-    document.getElementById('display-last-targets');
-
-  if (!currentEl || !lastEl) return;
-
-  if (!current || current.length === 0) {
-    currentEl.innerHTML =
-      '<p class="body-text muted">' +
-      'No targets published yet.</p>';
-  } else {
-    currentEl.innerHTML = current.map(teamId => {
-      const team = _teams.find(t => t.teamId === teamId);
-      const name = team ? team.teamName : teamId;
-      return `<div class="display-target-item">
-        ${escapeHtml(name)}
-      </div>`;
-    }).join('');
-  }
-
   if (!last || last.length === 0) {
     lastEl.innerHTML =
       '<p class="body-text muted">—</p>';
