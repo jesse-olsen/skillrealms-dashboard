@@ -1511,7 +1511,6 @@ function loadDamageTab(meta) {
 function renderDamageRows(currentRound) {
   const container =
     document.getElementById('damage-rows-container');
-  container.innerHTML = '';
 
   let roundTotal = 0;
 
@@ -1528,48 +1527,82 @@ function renderDamageRows(currentRound) {
       roundTotal += entry.damageReported || 0;
     }
 
-    const row = document.createElement('div');
-    row.className = 'damage-row';
-    row.innerHTML = `
-      <span class="damage-team-number">${team.teamNumber}</span>
-      <span class="damage-team-name">
-        ${escapeHtml(team.teamName)}
-      </span>
-      <span class="damage-player-count">
-        ${team.playerCount}
-      </span>
-      <input type="number"
-        min="0"
-        value="${damage}"
-        placeholder="-"
-        data-teamid="${team.teamId}"
-        ${_damageSubmitted ? 'disabled' : ''}
-      />
-      <span class="damage-per-capita">${perCapita}</span>
-      <span class="reported-indicator ${hasReported
-        ? 'reported-yes' : 'reported-no'}">
-        ${hasReported ? '✓' : '—'}
-      </span>
-    `;
-    container.appendChild(row);
-
-    const input = row.querySelector(
-      `input[data-teamid="${team.teamId}"]`
+    // Check if row already exists
+    let row = container.querySelector(
+      `.damage-row[data-teamid="${team.teamId}"]`
     );
-    if (input) {
-      input.addEventListener('change', () => {
-        updateDamageEntry(
-          team.teamId,
-          parseInt(input.value) || 0,
-          currentRound
-        );
-      });
-      input.addEventListener('focus', () => {
-        input.select();
-      });
-      input.addEventListener('mouseup', (e) => {
-        e.preventDefault();
-      });
+
+    if (!row) {
+      // Create row for the first time
+      row = document.createElement('div');
+      row.className = 'damage-row';
+      row.dataset.teamid = team.teamId;
+      row.innerHTML = `
+        <span class="damage-team-number">
+          ${team.teamNumber}
+        </span>
+        <span class="damage-team-name">
+          ${escapeHtml(team.teamName)}
+        </span>
+        <span class="damage-player-count">
+          ${team.playerCount}
+        </span>
+        <input type="number"
+          min="0"
+          value="${damage}"
+          placeholder="-"
+          data-teamid="${team.teamId}"
+          ${_damageSubmitted ? 'disabled' : ''}
+        />
+        <span class="damage-per-capita"
+          data-pc="${team.teamId}">
+          ${perCapita}
+        </span>
+        <span class="reported-indicator ${hasReported
+          ? 'reported-yes' : 'reported-no'}"
+          data-ri="${team.teamId}">
+          ${hasReported ? '✓' : '—'}
+        </span>
+      `;
+      container.appendChild(row);
+
+      const input = row.querySelector('input');
+      if (input) {
+        input.addEventListener('change', () => {
+          updateDamageEntry(
+            team.teamId,
+            parseInt(input.value) || 0,
+            currentRound
+          );
+        });
+        input.addEventListener('focus', () => {
+          input.select();
+        });
+        input.addEventListener('mouseup', (e) => {
+          e.preventDefault();
+        });
+      }
+    } else {
+      // Row exists — only update per-capita and indicator
+      // Do not touch the input field
+      const pcEl = container.querySelector(
+        `[data-pc="${team.teamId}"]`
+      );
+      if (pcEl) pcEl.textContent = perCapita;
+
+      const riEl = container.querySelector(
+        `[data-ri="${team.teamId}"]`
+      );
+      if (riEl) {
+        riEl.textContent = hasReported ? '✓' : '—';
+        riEl.className = `reported-indicator ${hasReported
+          ? 'reported-yes' : 'reported-no'}`;
+      }
+
+      const input = row.querySelector('input');
+      if (input) {
+        input.disabled = _damageSubmitted;
+      }
     }
   });
 
