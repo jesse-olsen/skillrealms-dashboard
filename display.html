@@ -84,13 +84,29 @@
 
       .display-root {
         display: flex !important;
-        flex-direction: column-reverse !important;
+        flex-direction: column !important;
         height: auto !important;
         min-height: 100vh;
         overflow: visible !important;
         width: 100%;
         grid-template-columns: none !important;
         grid-template-rows: none !important;
+      }
+
+      .display-header-mobile {
+        order: 0;
+      }
+
+      .display-header-desktop {
+        order: 0;
+      }
+
+      .right-panel {
+        order: 1;
+      }
+
+      .left-panel {
+        order: 2;
       }
 
       /* Header — full reflow for mobile */
