@@ -1544,9 +1544,6 @@ function renderDamageRows(currentRound) {
         placeholder="-"
         data-teamid="${team.teamId}"
         ${_damageSubmitted ? 'disabled' : ''}
-        onchange="updateDamageEntry(
-          '${team.teamId}', parseInt(this.value) || 0,
-          ${currentRound})"
       />
       <span class="damage-per-capita">${perCapita}</span>
       <span class="reported-indicator ${hasReported
@@ -1555,6 +1552,25 @@ function renderDamageRows(currentRound) {
       </span>
     `;
     container.appendChild(row);
+
+    const input = row.querySelector(
+      `input[data-teamid="${team.teamId}"]`
+    );
+    if (input) {
+      input.addEventListener('change', () => {
+        updateDamageEntry(
+          team.teamId,
+          parseInt(input.value) || 0,
+          currentRound
+        );
+      });
+      input.addEventListener('focus', () => {
+        input.select();
+      });
+      input.addEventListener('mouseup', (e) => {
+        e.preventDefault();
+      });
+    }
   });
 
   document.getElementById('damage-round-total').textContent =
