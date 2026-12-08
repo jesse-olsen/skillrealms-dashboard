@@ -1176,6 +1176,24 @@ input:disabled {
 .mb-2 { margin-bottom: 1rem; }
 .hidden { display: none; }
 
+/* --- Loading Screen --- */
+#loading-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9998;
+}
+
+#loading-screen.hidden {
+  display: none;
+}
+
 /* --- Mobile Responsive --- */
 @media (max-width: 768px) {
 
