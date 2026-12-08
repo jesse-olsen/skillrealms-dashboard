@@ -211,15 +211,23 @@
       padding-top: 2vh;
     }
 
-    .phase-instruction-area.transitioning {
-      opacity: 0;
-      transform: translateY(12px);
+    .phase-instruction-area {
+      transition: opacity 0.4s ease, transform 0.4s ease;
     }
 
-    .phase-instruction-area.arrived {
-      opacity: 1;
-      transform: translateY(0);
-      transition: opacity 0.4s ease, transform 0.4s ease;
+    .phase-instruction-area.fade-in {
+      animation: phase-fade-in 0.4s ease forwards;
+    }
+
+    @keyframes phase-fade-in {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .phase-block {
@@ -659,17 +667,11 @@
       object-fit: cover;
       border-radius: 12px;
       display: block;
-      transition: opacity 0.5s ease, transform 0.5s ease;
+      transition: opacity 0.6s ease;
     }
 
-    .khaos-image-area img.transitioning {
+    .khaos-image-area img.fading {
       opacity: 0;
-      transform: scale(0.98);
-    }
-
-    .khaos-image-area img.arrived {
-      opacity: 1;
-      transform: scale(1.02);
     }
 
     /* --- Session Entry Overlay --- */
@@ -1004,54 +1006,49 @@
         .textContent =
         phaseLabels[phase] || 'Phase 1: Plan & Wait';
 
-      // Fade out
-      area.classList.remove('arrived');
-      area.classList.add('transitioning');
-
-      setTimeout(() => {
-        if (phase === 'Phase3') {
-          area.innerHTML = `
-            <div class="phase-block">
-              <div class="phase-heading">${p.heading1}</div>
-              <div class="phase-body">${p.body1}</div>
-            </div>
-            <div class="phase-block">
-              <div class="phase-heading">${p.heading2}</div>
-              <div class="phase-body">${p.body2}</div>
-              <div id="display-targets-inline"
-                class="targets-inline"></div>
-            </div>
-            <div class="phase-block">
-              <div class="phase-heading">${p.heading3}</div>
-              <div class="phase-body">${p.body3}</div>
-            </div>
-          `;
-          const inlineEl =
-            document.getElementById('display-targets-inline');
-          if (inlineEl && _currentTargets.length > 0) {
-            inlineEl.innerHTML = _currentTargets.map(name =>
-              `<div class="target-name-inline">
-                ${escapeHtml(name)}
-              </div>`
-            ).join('');
-          }
-        } else {
-          area.innerHTML = `
-            <div class="phase-block">
-              <div class="phase-heading">${p.heading1}</div>
-              <div class="phase-body">${p.body1}</div>
-            </div>
-            <div class="phase-block">
-              <div class="phase-heading">${p.heading2}</div>
-              <div class="phase-body">${p.body2}</div>
-            </div>
-          `;
+      if (phase === 'Phase3') {
+        area.innerHTML = `
+          <div class="phase-block">
+            <div class="phase-heading">${p.heading1}</div>
+            <div class="phase-body">${p.body1}</div>
+          </div>
+          <div class="phase-block">
+            <div class="phase-heading">${p.heading2}</div>
+            <div class="phase-body">${p.body2}</div>
+            <div id="display-targets-inline"
+              class="targets-inline"></div>
+          </div>
+          <div class="phase-block">
+            <div class="phase-heading">${p.heading3}</div>
+            <div class="phase-body">${p.body3}</div>
+          </div>
+        `;
+        const inlineEl =
+          document.getElementById('display-targets-inline');
+        if (inlineEl && _currentTargets.length > 0) {
+          inlineEl.innerHTML = _currentTargets.map(name =>
+            `<div class="target-name-inline">
+              ${escapeHtml(name)}
+            </div>`
+          ).join('');
         }
+      } else {
+        area.innerHTML = `
+          <div class="phase-block">
+            <div class="phase-heading">${p.heading1}</div>
+            <div class="phase-body">${p.body1}</div>
+          </div>
+          <div class="phase-block">
+            <div class="phase-heading">${p.heading2}</div>
+            <div class="phase-body">${p.body2}</div>
+          </div>
+        `;
+      }
 
-        // Fade in
-        area.classList.remove('transitioning');
-        area.classList.add('arrived');
-      }, 400);
+      // Fade in new content
+      area.classList.remove('fade-in');
+      void area.offsetWidth; // force reflow
+      area.classList.add('fade-in');
     }
 
     function updateGoals(goals) {
@@ -1100,16 +1097,18 @@
       // Only transition if the image is changing
       if (img.src.endsWith(src)) return;
 
-      img.classList.remove('arrived');
-      img.classList.add('transitioning');
-
-      setTimeout(() => {
-        img.src = src;
-        img.alt = `Khaos — ${_currentStage}${isAttack
-          ? ' (attacking)' : ''}`;
-        img.classList.remove('transitioning');
-        img.classList.add('arrived');
-      }, 500);
+      // Preload new image before transitioning
+      const newImg = new Image();
+      newImg.src = src;
+      newImg.onload = () => {
+        img.classList.add('fading');
+        setTimeout(() => {
+          img.src = src;
+          img.alt = `Khaos — ${_currentStage}${isAttack
+            ? ' (attacking)' : ''}`;
+          img.classList.remove('fading');
+        }, 600);
+      };
 
       const vignette =
         document.getElementById('attack-vignette');
