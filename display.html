@@ -68,15 +68,30 @@
 
       .display-header {
         padding: 2vw 4vw;
-        gap: 3vw;
+        gap: 2vw;
+        flex-wrap: wrap;
+      }
+
+      .display-header-left {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1vw;
       }
 
       .display-header-logo {
-        height: 32px;
+        height: 28px;
+      }
+
+      .display-session-name-wrap {
+        position: static;
+        transform: none;
+        max-width: 60vw;
+        align-items: flex-start;
       }
 
       .display-session-name {
         font-size: 3.5vw;
+        white-space: normal;
       }
 
       .display-session-name.no-world {
@@ -85,6 +100,8 @@
 
       .display-world-name {
         font-size: 3vw;
+        white-space: normal;
+        text-align: left;
       }
 
       .display-qr-btn canvas,
@@ -1070,6 +1087,17 @@
       display: none;
     }
 
+    /* --- Phase Indicator --- */
+    .phase-indicator {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(0.7rem, 1vw, 1rem);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--pink);
+      margin-bottom: 1vh;
+      flex-shrink: 0;
+    }
+
     /* --- Local Time --- */
     .local-time-label {
       font-family: 'Share Tech Mono', monospace;
@@ -1267,9 +1295,14 @@
     <!-- Header -->
     <div class="display-header">
       <div class="display-header-left">
-        <img src="logo-dark.png"
-          alt="SkillRealms"
-          class="display-header-logo" />
+        <a href="https://skillrealms.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          style="display:inline-block;line-height:0;">
+          <img src="logo-dark.png"
+            alt="SkillRealms"
+            class="display-header-logo" />
+        </a>
         <div class="display-session-name-wrap">
           <span class="display-session-name no-world"
             id="display-session-name"></span>
@@ -1309,8 +1342,6 @@
       <div class="round-area">
         <div class="round-label">Round</div>
         <div class="round-value" id="display-round">—</div>
-        <div class="phase-label"
-          id="display-phase-label">—</div>
         <div class="local-time-label"
           id="local-time-label"
           style="display:none;">
@@ -1394,7 +1425,7 @@
           <div class="last-targets-heading"
             id="last-targets-heading"
             style="display:none;">
-            Last Round, Khaos Shot at:
+            Last Round Khaos Shot:
           </div>
           <div id="display-last-targets-list"></div>
         </div>
@@ -1521,8 +1552,18 @@
         .textContent =
         phaseLabels[phase] || 'Phase 1: Plan & Wait';
 
+      const phaseNumber = {
+        Phase1: '1', Phase2: '2', Phase3: '3'
+      }[phase] || '1';
+
+      const phaseIndicator = `
+        <div class="phase-indicator">
+          Phase ${phaseNumber}:
+        </div>
+      `;
+
       if (phase === 'Phase3') {
-        area.innerHTML = `
+        area.innerHTML = phaseIndicator + `
           <div class="phase-block">
             <div class="phase-heading">${p.heading1}</div>
             <div class="phase-body">${p.body1}</div>
@@ -1548,7 +1589,7 @@
           ).join('');
         }
       } else {
-        area.innerHTML = `
+        area.innerHTML = phaseIndicator + `
           <div class="phase-block">
             <div class="phase-heading">${p.heading1}</div>
             <div class="phase-body">${p.body1}</div>
