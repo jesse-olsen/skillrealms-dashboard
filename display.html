@@ -72,6 +72,7 @@
       border-bottom: 1px solid rgba(131, 109, 177, 0.3);
       gap: 2vw;
       flex-shrink: 0;
+      position: relative;
     }
 
     .display-header-left {
@@ -82,21 +83,25 @@
     }
 
     .display-header-logo {
-      height: clamp(24px, 3.5vh, 40px);
+      height: clamp(32px, 5vh, 56px);
       width: auto;
       animation: logo-shine 8s ease-in-out infinite 3s;
       will-change: filter;
     }
 
     .display-session-name {
-      font-family: 'Fraunces', serif;
-      font-weight: 700;
-      font-size: clamp(0.9rem, 1.8vw, 1.8rem);
-      color: var(--white);
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(1rem, 2vw, 2rem);
+      color: var(--off-white);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 40vw;
+      letter-spacing: 0.05em;
+      pointer-events: none;
     }
 
     .display-header-right {
@@ -125,8 +130,8 @@
 
     .display-qr-btn canvas,
     .display-qr-btn img {
-      width: clamp(32px, 4vh, 48px) !important;
-      height: clamp(32px, 4vh, 48px) !important;
+      width: clamp(48px, 6vh, 64px) !important;
+      height: clamp(48px, 6vh, 64px) !important;
       border-radius: 3px;
     }
 
@@ -911,6 +916,21 @@
           display:none;">
         Session not found. Please check the ID and try again.
       </p>
+      <button id="btn-cancel-session-entry"
+        style="font-family:'Share Tech Mono',monospace;
+          font-size:0.9vw;
+          text-transform:uppercase;
+          letter-spacing:0.05em;
+          background:transparent;
+          color:var(--purple);
+          border:1px solid var(--purple);
+          border-radius:4px;
+          padding:0.5vh 1.5vw;
+          cursor:pointer;
+          margin-top:1vh;
+          display:none;">
+        Cancel
+      </button>
     </div>
   </div>
 
@@ -1472,6 +1492,18 @@
     function showSessionEntry() {
       document.getElementById('session-entry-overlay')
         .classList.remove('hidden');
+
+      // Show cancel button only if a session is already loaded
+      const cancelBtn =
+        document.getElementById('btn-cancel-session-entry');
+      if (cancelBtn) {
+        cancelBtn.style.display =
+          _displayUrl ? 'block' : 'none';
+        cancelBtn.onclick = () => {
+          document.getElementById('session-entry-overlay')
+            .classList.add('hidden');
+        };
+      }
     }
 
     function startDisplay(sid) {
