@@ -1101,6 +1101,7 @@
     let _currentTargets = [];
     let _lastTargets    = [];
     let _teamNamesCache = {};
+    let _displayUrl     = '';
 
     // --------------------------------------------------------
     // Phase instructions
@@ -1210,9 +1211,8 @@
         `;
       }
 
-      // Fade in new content
       area.classList.remove('fade-in');
-      void area.offsetWidth; // force reflow
+      void area.offsetWidth;
       area.classList.add('fade-in');
     }
 
@@ -1259,18 +1259,14 @@
         src = `khaos-${stage}.png`;
       }
 
-      // Only transition if the image is changing
       if (img.src.endsWith(src)) return;
 
-      // Preload new image, then swap instantly
-      // without fading to avoid background flash
       const newImg = new Image();
       newImg.src = src;
       newImg.onload = () => {
         img.src = src;
         img.alt = `Khaos — ${_currentStage}${isAttack
           ? ' (attacking)' : ''}`;
-        // Fade in after swap
         img.style.opacity = '0';
         img.style.transform = 'scale(0.98)';
         setTimeout(() => {
@@ -1382,6 +1378,84 @@
     }
 
     // --------------------------------------------------------
+    // QR Code
+    // --------------------------------------------------------
+
+    function generateQRCode(sid) {
+      const baseUrl = window.location.href.split('?')[0];
+      _displayUrl = `${baseUrl}?session=${sid}`;
+
+      const QRCodeLib = window.QRCode;
+      if (!QRCodeLib) return;
+
+      const qrHeaderEl =
+        document.getElementById('qr-code-header');
+      if (qrHeaderEl) {
+        qrHeaderEl.innerHTML = '';
+        try {
+          new QRCodeLib(qrHeaderEl, {
+            text:         _displayUrl,
+            width:        48,
+            height:       48,
+            colorDark:    '#EFEEED',
+            colorLight:   '#193059',
+            correctLevel: QRCodeLib.CorrectLevel.M
+          });
+        } catch(e) { /* QR library not available */ }
+      }
+
+      const qrBtn =
+        document.getElementById('btn-show-qr');
+      if (qrBtn) qrBtn.onclick = showQRModal;
+
+      const closeBtn =
+        document.getElementById('btn-qr-close');
+      if (closeBtn) closeBtn.onclick = hideQRModal;
+
+      const changeBtn =
+        document.getElementById('btn-qr-change-session');
+      if (changeBtn) {
+        changeBtn.onclick = () => {
+          hideQRModal();
+          showSessionEntry();
+        };
+      }
+    }
+
+    function showQRModal() {
+      const modal =
+        document.getElementById('qr-modal');
+      const qrLargeEl =
+        document.getElementById('qr-code-large');
+      const urlEl =
+        document.getElementById('qr-modal-url');
+      if (!modal || !qrLargeEl) return;
+
+      const QRCodeLib = window.QRCode;
+      qrLargeEl.innerHTML = '';
+      if (QRCodeLib) {
+        try {
+          new QRCodeLib(qrLargeEl, {
+            text:         _displayUrl,
+            width:        200,
+            height:       200,
+            colorDark:    '#EFEEED',
+            colorLight:   '#193059',
+            correctLevel: QRCodeLib.CorrectLevel.M
+          });
+        } catch(e) { /* QR library not available */ }
+      }
+
+      if (urlEl) urlEl.textContent = _displayUrl;
+      modal.style.display = 'flex';
+    }
+
+    function hideQRModal() {
+      const modal = document.getElementById('qr-modal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    // --------------------------------------------------------
     // Session entry
     // --------------------------------------------------------
 
@@ -1398,13 +1472,12 @@
     function showSessionEntry() {
       document.getElementById('session-entry-overlay')
         .classList.remove('hidden');
-      document.getElementById('btn-change-session')
-        .classList.add('hidden');
     }
 
     function startDisplay(sid) {
       document.getElementById('session-entry-overlay')
         .classList.add('hidden');
+
       generateQRCode(sid);
 
       // Load session name for header
@@ -1422,7 +1495,6 @@
         ? `skillrealms/sessions/${sid}/draft`
         : `skillrealms/sessions/${sid}/published`;
 
-      // Listen for published/draft state changes
       onValue(ref(db, dataPath), (snapshot) => {
         const data = snapshot.exists()
           ? snapshot.val() : {};
@@ -1441,7 +1513,6 @@
         );
       });
 
-      // Listen for meta changes
       onValue(
         ref(db, `skillrealms/sessions/${sid}/meta`),
         (snapshot) => {
@@ -1462,7 +1533,6 @@
         }
       );
 
-      // Load team names then listen for targets
       let _teamNames = {};
       get(ref(db, `skillrealms/sessions/${sid}/teams`))
         .then(snapshot => {
@@ -1495,7 +1565,6 @@
           );
         });
 
-      // Fallback initial render
       setTimeout(() => {
         get(ref(db, dataPath)).then(snapshot => {
           const data = snapshot.exists()
@@ -1538,9 +1607,6 @@
           });
       });
 
-    document.getElementById('btn-change-session')
-      .addEventListener('click', showSessionEntry);
-
     document.getElementById('session-id-input')
       .addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -1549,120 +1615,29 @@
         }
       });
 
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const modal =
+          document.getElementById('qr-modal');
+        if (modal && modal.style.display !== 'none') {
+          hideQRModal();
+          return;
+        }
+        const overlay =
+          document.getElementById('session-entry-overlay');
+        if (overlay &&
+            !overlay.classList.contains('hidden') &&
+            _displayUrl) {
+          overlay.classList.add('hidden');
+        }
+      }
+    });
+
     if (!sessionId) {
       showSessionEntry();
     } else {
       startDisplay(sessionId);
     }
-
-    let _displayUrl = '';
-
-    function generateQRCode(sid) {
-      const baseUrl = window.location.href.split('?')[0];
-      _displayUrl = `${baseUrl}?session=${sid}`;
-
-      // Generate small QR code for header
-      const qrHeaderEl =
-        document.getElementById('qr-code-header');
-      if (qrHeaderEl) {
-        qrHeaderEl.innerHTML = '';
-        try {
-          new QRCode(qrHeaderEl, {
-            text:         _displayUrl,
-            width:        48,
-            height:       48,
-            colorDark:    '#EFEEED',
-            colorLight:   '#193059',
-            correctLevel: QRCode.CorrectLevel.M
-          });
-        } catch(e) {
-          // QR library not available
-        }
-      }
-
-      // Wire up QR button to show modal
-      const qrBtn =
-        document.getElementById('btn-show-qr');
-      if (qrBtn) {
-        qrBtn.onclick = showQRModal;
-      }
-
-      // Wire up modal buttons
-      const closeBtn =
-        document.getElementById('btn-qr-close');
-      if (closeBtn) {
-        closeBtn.onclick = hideQRModal;
-      }
-
-      const changeBtn =
-        document.getElementById('btn-qr-change-session');
-      if (changeBtn) {
-        changeBtn.onclick = () => {
-          hideQRModal();
-          showSessionEntry();
-        };
-      }
-    }
-
-    function showQRModal() {
-      const modal =
-        document.getElementById('qr-modal');
-      const qrLargeEl =
-        document.getElementById('qr-code-large');
-      const urlEl =
-        document.getElementById('qr-modal-url');
-
-      if (!modal || !qrLargeEl) return;
-
-      // Generate large QR code
-      qrLargeEl.innerHTML = '';
-      try {
-        new QRCode(qrLargeEl, {
-          text:         _displayUrl,
-          width:        200,
-          height:       200,
-          colorDark:    '#EFEEED',
-          colorLight:   '#193059',
-          correctLevel: QRCode.CorrectLevel.M
-        });
-      } catch(e) {
-        // QR library not available
-      }
-
-      if (urlEl) urlEl.textContent = _displayUrl;
-      modal.style.display = 'flex';
-    }
-
-    function hideQRModal() {
-      const modal =
-        document.getElementById('qr-modal');
-      if (modal) modal.style.display = 'none';
-    }
-
-    // Close QR modal on Escape key
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        const modal =
-          document.getElementById('qr-modal');
-        if (modal &&
-            modal.style.display !== 'none') {
-          hideQRModal();
-          return;
-        }
-        // Also handle session entry overlay
-        const overlay =
-          document.getElementById('session-entry-overlay');
-        if (overlay &&
-            !overlay.classList.contains('hidden')) {
-          // Only close if a session is already loaded
-          if (_displayUrl) {
-            overlay.classList.add('hidden');
-            document.getElementById('btn-change-session')
-              .classList.remove('hidden');
-          }
-        }
-      }
-    });
 
   </script>
 
