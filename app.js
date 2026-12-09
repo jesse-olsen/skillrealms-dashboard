@@ -3974,16 +3974,13 @@ function openDisplayWindow() {
   // If the current window is the named display target,
   // force a new window rather than reusing this one
   if (window.name === 'skillrealms-display') {
-    window._displayWindow = window.open(url, '_blank');
+    window.open(url, '_blank');
     return;
   }
 
-  const existing = window._displayWindow;
-  if (existing && !existing.closed && existing !== window) {
-    existing.focus();
-  } else {
-    window._displayWindow = window.open(url, 'skillrealms-display');
-  }
+  // window.open with a named target reuses an existing
+  // tab with that name, or opens a new one if none exists
+  window._displayWindow = window.open(url, 'skillrealms-display');
 }
 
 function signOutUser() {
