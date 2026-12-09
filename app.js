@@ -3971,6 +3971,13 @@ function openDisplayWindow() {
     ? `display.html?session=${sessionId}`
     : 'display.html';
 
+  // If the current window is the named display target,
+  // force a new window rather than reusing this one
+  if (window.name === 'skillrealms-display') {
+    window._displayWindow = window.open(url, '_blank');
+    return;
+  }
+
   const existing = window._displayWindow;
   if (existing && !existing.closed) {
     existing.focus();
