@@ -379,6 +379,25 @@ h3 { font-size: 1.2rem; margin-bottom: 0.75rem; }
   letter-spacing: 0.05em;
 }
 
+.dashboard-footer {
+  padding: 0.75rem 0 1rem;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.72rem;
+  color: var(--blue);
+  opacity: 0.7;
+  line-height: 1.5;
+}
+
+.dashboard-footer a {
+  color: var(--blue);
+  text-decoration: underline;
+  opacity: 1;
+}
+
+.dashboard-footer a:hover {
+  color: var(--off-white);
+}
+
 .status-ok    { color: var(--teal); }
 .status-error { color: var(--peach); }
 
