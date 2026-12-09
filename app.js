@@ -3979,7 +3979,7 @@ function openDisplayWindow() {
   }
 
   const existing = window._displayWindow;
-  if (existing && !existing.closed) {
+  if (existing && !existing.closed && existing !== window) {
     existing.focus();
   } else {
     window._displayWindow = window.open(url, 'skillrealms-display');
