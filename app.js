@@ -1729,12 +1729,10 @@ function renderDamageRows(currentRound) {
       row.className = 'damage-row';
       row.dataset.teamid = team.teamId;
       row.innerHTML = `
-        <span class="damage-team-number">
-          ${team.teamNumber}
-        </span>
-        <span class="damage-team-name">
-          ${escapeHtml(team.teamName)}
-        </span>
+        <div class="damage-team-identity">
+          <span class="damage-team-number">${team.teamNumber}</span>
+          <span class="damage-team-name">${escapeHtml(team.teamName)}</span>
+        </div>
         <span class="damage-player-count">
           ${team.playerCount}
         </span>

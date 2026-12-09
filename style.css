@@ -290,6 +290,13 @@ h3 { font-size: 1.2rem; margin-bottom: 0.75rem; }
   text-align: center;
 }
 
+.damage-team-identity {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
 .damage-team-name {
   font-family: 'Inter', sans-serif;
   color: var(--white);
@@ -1250,7 +1257,7 @@ input:disabled {
     display: grid;
     grid-template-columns: 1fr 120px;
     gap: 0.5rem;
-    align-items: center;
+    align-items: start;
     padding: 0.75rem 0;
     border-bottom: 1px solid rgba(131, 109, 177, 0.3);
   }
@@ -1274,6 +1281,22 @@ input:disabled {
 
   .damage-per-capita {
     display: none;
+  }
+
+  .damage-row .damage-team-number,
+  .damage-row .damage-team-name {
+    display: inline;
+  }
+
+  .damage-row > *:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .damage-row > input[type="number"] {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
   }
 
   /* Team rows */
